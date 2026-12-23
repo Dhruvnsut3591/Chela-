@@ -10,7 +10,8 @@ Dhruv does not code. **Use very simple words. Ask before moving ahead. Give one 
 The full step list is in `PLAN.md`. Tick things off there as they are finished.
 
 - [x] Stage 1: design, in `design/`. Approved and saved to `main`.
-- [ ] Stage 2A (in progress): Home, Study chat, Roadmap, bottom menu. Stop and let Dhruv try it.
+- [ ] Stage 2A, second round (in progress): Dhruv tried the first app and asked for a new look. See "The new look" below.
+      Samples are ready in `design/look2/`. **Waiting for Dhruv to pick one of each. Build nothing before that.**
 - [ ] Stage 2B: everything else.
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 
@@ -31,6 +32,25 @@ The first idea was a retro matchbox look. Dhruv rejected it, and also rejected a
 - **Chat screens are the calmest:** plain background, 16px text or larger.
 - Text contrast 4.5:1 or more. Buttons 48px or more, main buttons near the thumb. Nothing cut off at 360px wide.
 - **Avoid:** purple gradients, neon glow, glass cards, grids of identical rounded cards, emojis, hard-to-read "space" fonts, copied logos or characters.
+
+## The new look (asked for on 23 December 2026)
+
+Where this differs from other parts of this file, this part wins.
+
+- **Home:** only the robot, much bigger, and the bottom menu. No Today panel and no "Ask anything" box.
+- **Agent:** its options in 3D on top and a general chat box below, on one screen. Tapping an option opens a chat that follows that skill.
+- **Roadmap tab:** a page with many roadmaps. Tapping one opens the spaceship path. The day's task, Easy or Free, and Done live there.
+  Each day has a small blog logo and video logo. Dhruv adds the links.
+- **Drafts** takes the place of Skills in the menu. A 3D chessboard with a beagle, in dots, that hops to Skills, Chat history or Past work.
+- **3D movement in every part**, but the words in a chat stay still.
+- Before choosing any new look, show Dhruv a small preview and ask.
+- Ideas came from lio.studio (roadmaps) and www.dapan.es (chessboard). Our art is our own. Never copy theirs.
+
+Choices to make (samples in `design/look2/`, private page "Chela looks to pick"):
+beagle A clean, B fine or C big dots; Drafts A endless floor or B floating blocks; Roadmaps A one at a time or B mind map.
+
+`design/look2/halftone.js` draws a true 3D scene as dots with the graphics chip. `world.js` holds the shapes. Two things learned:
+a fully solid panel over the canvas can hide the wrong half of it (keep the panel at opacity .998), and on a slow phone use fewer dots.
 
 ## Motion rules
 

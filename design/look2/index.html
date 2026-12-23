@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chela looks to pick</title>
+<meta name="claude:search" content="Moving samples of new looks for the Chela app, made of dots. A person drags and taps a 3D beagle, a chessboard page called Drafts and a page of roadmaps, compares two or three versions of each and picks one. Near black or pale grey, with teal dots and one orange button.">
+<link rel="stylesheet" href="look2.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Samples"></nav>
+  <button id="look" aria-label="Change between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
+</header>
+<main>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="labels"></div>
+  <h1 id="title"></h1>
+  <p id="hint"></p>
+  <section id="details" hidden>
+    <div id="about"></div>
+    <div id="names"></div>
+  </section>
+  <section id="sheet" hidden role="dialog" aria-labelledby="sheet-title"></section>
+</main>
+<footer>
+  <div id="choices" role="group" aria-label="Versions"></div>
+  <button id="pick"></button>
+</footer>
+<script type="module" src="look2.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Last updated: 23 December 2026
 
-**Now:** Stage 2A, the first working app, is ready for you to try.
+**Now:** you tried the first app and asked for a new look. Samples are ready. **You pick one beagle, one Drafts board and one Roadmaps page.**
 
 ## What changed from the first plan
 
@@ -35,17 +35,29 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] Ticks, chats and settings stay after a refresh
 - [x] App icon, and it opens without internet
 - [ ] You let Render read your code, then I put the app online and you install it
+- [x] You tried it on the preview page, and asked for the changes below
+
+## Stage 2A, second round: the new look
+
+- [x] Look at the two websites you sent, for ideas only
+- [x] Moving samples: 3 beagles, 2 Drafts boards, 2 Roadmaps pages (picture in `design/look2/choices.png`)
+- [ ] **Stop. You pick one of each**
+- [ ] Home: only a bigger robot and the bottom menu. The day's task moves into the roadmap
+- [ ] Agents: small options on top, general chat below. Tapping an option opens a chat with that skill
+- [ ] Roadmaps: a page with all your roadmaps. Tapping one opens the spaceship path
+- [ ] A blog logo and a video logo on each day. You add the links
+- [ ] Drafts in place of Skills: skills, chat history and past work, on a chessboard with a dotted beagle that hops
+- [ ] 3D movement in every part. In chats, the words stay still
+- [ ] Full check, then update your preview page
 - [ ] **Stop. You try it**
 
 ## Stage 2B: everything else
 
-- [ ] The other four chats: Research, Coding, Planning, Content
-- [ ] Topic page with a video, tick box, practice questions and doubts
+- [ ] Practice questions and doubts for each day
 - [ ] Missed days, with a kind message and a new plan
-- [ ] Skills you can open and edit
 - [ ] Settings
 - [ ] Messages for empty, loading, error, offline and "free limit reached"
-- [ ] Extra motion: the Roadmap path draws itself, the rocket moves, skill cards flip, the robot waves
+- [ ] The robot waves after missed days
 - [ ] Full check, and a list of what does not work yet
 - [ ] **Stop. You try it**
 
