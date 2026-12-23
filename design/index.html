@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Chela preview</title>
+<meta name="claude:search" content="A phone design preview for a personal study helper app, with three screens: Home, Study chat and Roadmap. A clean robot head made of neat rows of dots opens a 3D orbit of six agent logos that a finger can spin. The roadmap is a dotted path around five dotted planets. A panel replays three animations. Near black or pale grey, teal dots, one orange button. Sample data only.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="style.css">
+</head><body>
+<div class="app">
+
+<section class="screen on" id="home-screen">
+<header><h1 id="hi">Hello, Dhruv</h1><button id="more" aria-label="Motion and look"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 7h8M17 7h4M3 17h4M13 17h8"/><circle cx="14" cy="7" r="2.800"/><circle cx="10" cy="17" r="2.800"/></svg></button></header>
+<section id="hero" aria-label="Chela and your agents"><div id="scene"><canvas id="gl"></canvas><canvas id="cv"></canvas><button id="core" aria-label="Open agents"></button><div id="name"></div><div class="set" id="agents"></div><div class="set" id="tools"></div></div>
+<button id="open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray=".1 5.550" stroke-width="3"/></svg><span></span></button></section>
+<main><div class="meta"><span id="count">8 of 30 days done</span><span>Sample task</span></div><div id="days" aria-hidden="true"></div>
+<h2 id="task"></h2>
+<div class="go"><div class="sw"><button id="easy" aria-pressed="true">Easy<br>10 min</button><button id="free" aria-pressed="false">Free<br>45 min</button></div><button id="done">Done</button></div></main>
+<div class="dock"><button id="ask"><span>Ask anything</span><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button><nav></nav></div>
+</section>
+
+<section class="screen" id="study-screen">
+<header><button class="back" id="back" aria-label="Back"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button><span class="logo3" id="logo"></span><div><h1>Study</h1><p>Your subject, Unit 1</p></div></header>
+<div class="kit"><button data-kit="Syllabus units">Syllabus</button><button data-kit="PDF upload">Add PDF</button><button data-kit="PYQ analysis">PYQs</button></div>
+<div id="log" aria-live="polite"></div>
+<form id="say-it"><input id="msg" autocomplete="off" aria-label="Message" placeholder="Ask about your subject"><button id="send" aria-label="Send"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="2.300"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button></form>
+</section>
+
+<section class="screen" id="roadmap-screen">
+<header><div><h1>GENAI <span class="tag">Sample</span></h1><p id="sum"></p></div><button id="new">New goal</button></header>
+<form id="plan"><input id="goal" autocomplete="off" aria-label="Your goal" value="GENAI"><button>Make plan</button></form>
+<div id="path"></div>
+<div class="dock"><div class="card"><div><p id="when"></p><h2 id="what"></h2></div><button id="topic">Open</button></div><nav></nav></div>
+</section>
+</div>
+<div id="say" role="status"></div>
+
+<dialog id="sheet" aria-labelledby="st"><h2 id="st">Try the motions</h2>
+<div class="play"><button data-play="open"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.500 6.500a8 8 0 1 0 11 0"/></svg>App opening</button><button data-play="finish"><svg viewBox="0 0 24 24"><path d="M3.500 13l6 6L21 5.500"/></svg>Finish today's task</button><button data-play="agent"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.500 2.500 4v14c3.500-.5 6.500 0 9.500 2 3-2 6-2.500 9.500-2V4C18 3.500 15 4 12 6zM12 6v14"/></svg>Open an agent, then go back</button></div>
+<div class="two"><span>Motion</span><div class="sw"><button data-motion="full">Full</button><button data-motion="calm">Calm</button></div></div>
+<div class="two"><span>Look</span><div class="sw"><button data-look="light">Light</button><button data-look="dark">Dark</button></div></div>
+<button id="shut">Close</button></dialog>
+
+<script src="motion.js"></script><script src="art.js"></script><script src="face.js"></script><script src="sample.js"></script><script src="app.js"></script><script src="scene.js"></script><script>App.start()</script>
+</body></html>

@@ -1,0 +1,7 @@
+/* Chela's colours and fonts. Change them here only. */
+@font-face{font-family:Geist;font-weight:600;src:url(fonts/geist-600.woff2)}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(fonts/atkinson-700.woff2)}
+:root{color-scheme:light dark;--on:#0A0D14;--main:#FF6B35;--press:120ms;--teal:light-dark(#0B8C88,#45CFC6);
+--bg:light-dark(#EDF1F2,#080A10);--ink:light-dark(#0A0D14,#EEF6F6);--dim:light-dark(#0A0D1433,#EEF6F638)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

@@ -1,84 +1,5 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Chela home preview</title>
-<meta name="claude:search" content="A phone home screen preview for a personal study helper app. A clean robot head made of neat rows of small dots turns toward a finger or mouse. Tapping it opens a 3D orbit, which a finger can spin and tilt, where dots grow into six agent logos, and each agent opens into its own smaller dots. Near black or pale grey, white and teal dots, one orange button. Sample data only.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-@font-face{font-family:Geist;font-weight:600;src:url(fonts/geist-600.woff2)}
-@font-face{font-family:Atkinson;src:url(fonts/atkinson-400.woff2)}
-@font-face{font-family:Atkinson;font-weight:700;src:url(fonts/atkinson-700.woff2)}
-:root{color-scheme:light dark;--on:#0A0D14;--main:#FF6B35;--teal:light-dark(#0B8C88,#45CFC6);
---bg:light-dark(#EDF1F2,#080A10);--ink:light-dark(#0A0D14,#EEF6F6);--dim:light-dark(#0A0D1433,#EEF6F638)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Atkinson,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.app{max-width:430px;min-height:100dvh;margin:auto;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 0 20px}
-h1,h2{font-family:Geist,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
-h1{font-size:22px}h2{font-size:23px;line-height:1.18;margin:8px 0 12px;min-height:54px;text-wrap:balance}
-#theme{width:48px;height:48px;display:grid;place-items:center}
-#hero{position:relative;flex:1 0 430px}
-#scene{position:absolute;inset:0 0 46px}
-#cv,#gl{position:absolute;inset:0;width:100%;height:100%}
-#core{position:absolute;left:50%;top:50%;width:200px;height:270px;margin:-135px -100px;border-radius:100px}
-.open #core{width:104px;height:104px;margin:-52px}
-#open{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:48px;padding:0 18px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:9px}
-#open svg{width:20px;height:20px}
-.set{position:absolute;inset:0;pointer-events:none;visibility:hidden}.set.on{visibility:visible}
-.set button{position:absolute;left:0;top:0;width:92px;margin-left:-46px;display:flex;flex-direction:column;align-items:center;pointer-events:none;font-weight:700;font-size:15px;line-height:1.12}
-.set.on button{pointer-events:auto}
-.set span{background:var(--bg);padding:2px 5px;border-radius:6px}
-#agents button{margin-top:-29px}
-#agents i{width:58px;height:62px}
-.open #scene{touch-action:none;cursor:grab}
-#tools button{margin-top:-24px;min-height:62px;padding-top:15px}
-#tools i{width:18px;height:18px;margin-bottom:7px;flex:none}
-#name{position:absolute;left:50%;transform:translateX(-50%);top:calc(50% + 44px);background:var(--bg);padding:3px 6px;border-radius:6px;font:600 17px/1 Geist,system-ui;opacity:0;pointer-events:none}
-.tool #name{opacity:1}
-main{padding:6px 20px 0}
-.meta{display:flex;justify-content:space-between;font-size:15px}
-#days{display:flex;justify-content:space-between;margin-top:7px}
-#days i{width:6px;height:6px;border-radius:50%;background:var(--dim)}#days .y{background:var(--ink)}#days .t{background:none;box-shadow:0 0 0 2px var(--teal)}
-.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sw{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:28px;height:56px;padding:3px}
-.sw button{border-radius:24px;font-weight:700;font-size:15px;line-height:1.1}
-.sw [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#done{height:56px;border-radius:28px;background:var(--main);color:var(--on);font:600 19px Geist,system-ui;transition:transform .12s}
-#done.un{background:none;border:1.5px solid var(--ink);color:var(--ink)}#done:active{transform:scale(.96)}
-.dock{position:sticky;bottom:0;background:var(--bg);padding-top:10px}
-#ask{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);margin:0 20px 6px;height:52px;border:1.5px solid var(--ink);border-radius:26px;padding:0 15px 0 20px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--dim)}
-nav button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px}
-nav [aria-current]{font-weight:700}nav [aria-current] svg{stroke-width:2.6}
-#say{position:absolute;left:20px;right:20px;bottom:100%;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;opacity:0;pointer-events:none;transition:opacity .15s}#say.on{opacity:1}
-</style></head><body>
-<div class="app">
-<header><h1 id="hi">Hello, Dhruv</h1><button id="theme" aria-label="Switch light or dark"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button></header>
-<section id="hero" aria-label="Chela and your agents"><div id="scene"><canvas id="gl"></canvas><canvas id="cv"></canvas><button id="core" aria-label="Open agents"></button><div id="name"></div><div class="set" id="agents"></div><div class="set" id="tools"></div></div>
-<button id="open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke-dasharray=".1 5.550" stroke-width="3"/></svg><span></span></button></section>
-<main><div class="meta"><span id="count">8 of 30 days done</span><span>Sample task</span></div><div id="days" aria-hidden="true"></div>
-<h2 id="task"></h2>
-<div class="go"><div class="sw"><button id="easy" aria-pressed="true">Easy<br>10 min</button><button id="free" aria-pressed="false">Free<br>45 min</button></div><button id="done">Done</button></div></main>
-<div class="dock"><div id="say" role="status"></div>
-<button id="ask"><span>Ask anything</span><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
-<nav><button aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l3-4"/></svg>Home</button><button class="no"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 19c12 1 14-4 7-7s-4-8 6-7"/><circle cx="19.500" cy="5" r="1.500"/></svg>Roadmap</button><button class="no"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M8 8V4h12v12h-4M4 8h12v12H4z"/></svg>Skills</button></nav></div>
-</div>
-<script src="face.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion: reduce)');
-// Agents: icon path, then the small dots that open inside each one.
-const AGENTS={
-Research:['M3 12l12-6 3 6-12 6zM15 6l3-1.500 3.500 6.500L18 12M10 16l-3 6M11 15.500l4 6.500',['Find sources','Compare','Short summary']],
-Study:['M12 6C9 4 6 3.500 2.500 4v14c3.500-.5 6.500 0 9.500 2 3-2 6-2.500 9.500-2V4C18 3.500 15 4 12 6zM12 6v14',['Syllabus units','PDF upload','PYQ analysis','Revision plan']],
-Coding:['M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16',['Explain code','Fix an error','Practice']],
-Planning:['M12 9a3 3 0 1 0 .01 0M12 3a9 9 0 1 0 6.500 2.800M18.500 3a1.800 1.800 0 1 0 .01 0',['Roadmap','Today','Missed days']],
-Content:['M3 5h18v14H3zM10 9l5 3-5 3zM3 9h3M3 15h3M18 9h3M18 15h3',['Topic research','Scripts','Captions','Style study','Animation prompts']],
-Assistant:['M4 4h16v12h-9l-5 4v-4H4zM8 8.500h8M8 12h5',['Ask anything','Pick an agent','My skills']]};
-const NAMES=Object.keys(AGENTS);
+// Home: the dot robot, the 3D orbit of agents and today's task.
+(()=>{
 $('agents').innerHTML=NAMES.map(k=>`<button data-a="${k}"><i></i><span>${k}</span></button>`).join('');
 
 /* ---------- The robot head: our own shape, stored as dots in face.js ---------- */
@@ -91,13 +12,13 @@ const PER=[90,150,110],COUNTS=[0,0,0];P.forEach(p=>{if(!p.mini){const k=COUNTS[p
 const MINI=P.filter(p=>p.mini);MINI.forEach((p,i)=>p.m=i);
 // Each agent picture is measured once, one at a time after opening, so a tap never has to wait.
 const ICONS={},STEPS=200;
-function iconPoints(k){if(ICONS[k])return ICONS[k];const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',AGENTS[k][0]);const L=e.getTotalLength(),q=Array.from({length:STEPS},(_,i)=>e.getPointAtLength(L*i/STEPS));
+function iconPoints(k,path=AGENTS[k][0]){if(ICONS[k])return ICONS[k];const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',path);const L=e.getTotalLength(),q=Array.from({length:STEPS},(_,i)=>e.getPointAtLength(L*i/STEPS));
  return ICONS[k]=MINI.map((_,i)=>{const a=q[i%STEPS];return[(a.x-12)*3.5+rnd(-.5,.5),(a.y-12)*3.5+rnd(-.5,.5),i%3*7-7]})}
-NAMES.forEach((k,i)=>setTimeout(iconPoints,1300+i*150,k));
+NAMES.forEach((k,i)=>setTimeout(iconPoints,1400+i*150,k));setTimeout(iconPoints,2400,'tick',TICK);
 
 /* ---------- Scene ---------- */
 const cv=$('cv'),cx=cv.getContext('2d'),scene=$('scene'),hero=$('hero');
-let W=0,H=0,state='face',agent=null,icon=null,ptr=null,spin=0,last=0,raf=0,seen=true,dark=true,ink='#fff',teal='#0ff',paper='#000',glad=0,yaw=-.36,pitch=0,ty=-.36,tp=0,use=P.length,slow=0,frames=0,appear=0;
+let W=0,H=0,state='face',agent=null,icon=null,ptr=null,spin=0,last=0,raf=0,seen=true,dark=true,ink='#fff',teal='#0ff',paper='#000',glad=0,openT=-9,tickT=-9,yaw=-.36,pitch=0,ty=-.36,tp=0,use=P.length,slow=0,frames=0,appear=0;
 const TILT=-.24,S=()=>Math.min(1.12,H/400);
 function orbit(a,k=1){const s=S(),X=Math.cos(a)*158*k*s,Y=Math.sin(a)*50*k*s;return[W/2+X*Math.cos(TILT)-Y*Math.sin(TILT),H/2+52*s+X*Math.sin(TILT)+Y*Math.cos(TILT),Math.sin(a)]}
 const radii=()=>[Math.min(128,W/2-52),Math.min(138,H/2-56)];
@@ -118,7 +39,10 @@ function logo(p){const[ry,rx]=LOGO(p.i),faced=Math.cos(ry)*Math.cos(rx)>=0,path=
  cx.lineCap=cx.lineJoin='round';if(faced){coin(-8);coin(-4);icon()}else{icon();coin(-4);coin(-8)}cx.setTransform(Q,0,0,Q,0,0)}
 function ball(p){const r=9.5*p.s;cx.fillStyle=paper;cx.beginPath();cx.arc(p.x,p.y,r+5,0,TAU);cx.fill();cx.fillStyle=teal;cx.beginPath();cx.arc(p.x,p.y,r,0,TAU);cx.fill();cx.fillStyle=dark?ink:paper;cx.beginPath();cx.arc(p.x-r*.32,p.y-r*.36,r*.24,0,TAU);cx.fill()}
 const out={x:0,y:0,l:0,t:0};let cyw,syw,cp,sp,lid=1,lookX=0,lookY=0,blinkAt=3;
-function target(p){const X=W/2,Y=H/2,s=S();
+function target(p){const X=W/2,Y=H/2,s=S(),ticking=spin-tickT;
+ if(p.i<HEAD&&state==='face'&&ticking>.1&&ticking<.74){ // finished a task: the dots make a tick inside a circle
+  if(p.mini){const q=ICONS.tick[p.m];out.x=X+q[0]*1.5+q[2]*.5;out.y=Y-14+q[1]*1.5;out.l=1;out.t=q[2]>0?0:1}
+  else{const a=p.b,k=(108+p.lane*8)*s;out.x=X+Math.cos(a)*k;out.y=Y-14+Math.sin(a)*k;out.l=p.show?.8:0;out.t=1}return}
  if(p.i<HEAD&&(state==='face'||(p.mini&&state==='agents'))){
   const k=state==='face'?122*s:43*s,px=p.kind===2?p.x3+lookX*.07:p.x3,x1=px*cyw+p.z3*syw,z1=p.z3*cyw-px*syw,py=p.kind===2?.07+(p.y3-.07)*lid+lookY*.05:p.y3,y1=py*cp-z1*sp,z2=z1*cp+py*sp;
   const nx=p.nx*cyw+p.nz*syw,n1=p.nz*cyw-p.nx*syw,ny=p.ny*cp-n1*sp,nz=n1*cp+p.ny*sp,f=1+z2*.09;
@@ -151,9 +75,10 @@ function stamp(){const q=Math.min(devicePixelRatio||1,2);dots=[ink,teal].map(c=>
 const B=Array.from({length:18},()=>[]);
 function run(dt,snap){
  spin+=dt;const idle=ptr?0:Math.sin(spin*.45)*.16,m=Math.min(1,dt*6);yaw+=(ty+idle-yaw)*m;pitch+=(tp-pitch)*m;view();lookX+=((ptr?ty*1.1:0)-lookX)*m;lookY+=((ptr?tp*2.5:0)-lookY)*m;
- if(spin>blinkAt+.18)blinkAt=spin+rnd(2.5,5.5);const e=spin-blinkAt;lid=glad>spin?.3:e>0&&e<.18?Math.max(.1,Math.abs(e/.09-1)):1;appear=Math.min(1,appear+dt*2);if(state!=='face'){settle(dt);nodes();const[r,q]=radii();Rr=r;Rq=q*Math.cos(tilt);Rz=r*Math.sin(tilt)}
- for(const b of B)b.length=0;used=0;const f=Math.exp(-13*dt),k=95*dt;
+ if(spin>blinkAt+.18)blinkAt=spin+rnd(2.5,5.5);const e=spin-blinkAt;lid=spin-openT<.8?.08:glad>spin?.3:e>0&&e<.18?Math.max(.1,Math.abs(e/.09-1)):1;appear=Math.min(1,appear+dt*2);if(state!=='face'){settle(dt);nodes();const[r,q]=radii();Rr=r;Rq=q*Math.cos(tilt);Rz=r*Math.sin(tilt)}
+ for(const b of B)b.length=0;used=0;const opening=spin-openT<1.2;const f=Math.exp(-13*dt),k=95*dt;
  for(let i=0;i<P.length;i++){const p=P[i];if(i<HEAD&&i>=use&&!p.mini)continue;if(state!=='face'&&!p.mini&&!p.show&&p.l<.03)continue;target(p);
+  if(opening&&spin-openT<p.wait){p.l=0;if(i>=HEAD){p.x=out.x;p.y=out.y}continue}
   if(snap){p.x=out.x;p.y=out.y;p.l=out.l;p.vx=p.vy=0}else{
    let x=out.x,y=out.y;if(ptr&&state==='face'&&p.kind!==2){const dx=x-ptr.x,dy=y-ptr.y,d=Math.hypot(dx,dy)||1,R=62;if(d<R){const g=(1-d/R)*(p.kind?8:20);x+=(dx/d*.8-dy/d*.6)*g;y+=(dy/d*.8+dx/d*.6)*g}}
    p.vx=(p.vx+(x-p.x)*k)*f;p.vy=(p.vy+(y-p.y)*k)*f;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l+=(out.l-p.l)*Math.min(1,dt*9)}
@@ -162,14 +87,20 @@ function draw(){cx.clearRect(0,0,W,H);
  if(state!=='face'){cx.lineWidth=1.5;for(const p of N){const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy);if(d<96)continue;const a=56/d,b=1-36/d,o=Math.max(.2,.4+p.z/300);cx.globalAlpha=o;cx.strokeStyle=teal;cx.beginPath();cx.moveTo(W/2+dx*a,H/2+dy*a);cx.lineTo(W/2+dx*b,H/2+dy*b);cx.stroke();
    if(!calm.matches){const u=a+(b-a)*((spin*.55+p.i*.37)%1);cx.globalAlpha=1;cx.fillStyle=ink;cx.beginPath();cx.arc(W/2+dx*u,H/2+dy*u,2.8,0,TAU);cx.fill()}}}
  cx.globalAlpha=1;if(gpu)paintDots();else if(dots.length)for(let k=0;k<18;k++){const b=B[k];if(!b.length)continue;const{e,w}=dots[k/9|0][k%9],h=w/2;for(const p of b)cx.drawImage(e,p.x-h,p.y-h,w,w)}
- cx.globalAlpha=appear;if(state==='face'){const e=calm.matches?1:Math.min(1,(spin-openAt)/.3);for(let i=0;i<6;i++){let[x,y,z]=orbit(i*TAU/6+spin*.12);if(z<0&&Math.hypot((x-W/2)/(92*S()),(y-H/2+14*S())/(128*S()))<1)continue;const o=from[i];if(o&&e<1){x=o[0]+(x-o[0])*e;y=o[1]+(y-o[1])*e}cx.fillStyle=teal;cx.beginPath();cx.arc(x,y,5+z*1.6+(o?(1-e)*8:0),0,TAU);cx.fill()}}
+ cx.globalAlpha=appear;if(state==='face'){const e=calm.matches?1:Math.min(1,(spin-openAt)/.3);for(let i=0;i<6;i++){if(spin-openT<.5+i*.07)continue;let[x,y,z]=orbit(i*TAU/6+spin*.12);if(z<0&&Math.hypot((x-W/2)/(92*S()),(y-H/2+14*S())/(128*S()))<1)continue;const o=from[i];if(o&&e<1){x=o[0]+(x-o[0])*e;y=o[1]+(y-o[1])*e}cx.fillStyle=teal;cx.beginPath();cx.arc(x,y,5+z*1.6+(o?(1-e)*8:0),0,TAU);cx.fill()}}
  else for(const p of[...N].sort((a,b)=>a.z-b.z)){cx.globalAlpha=Math.min(1,p.u*3);state==='agents'?logo(p):ball(p)}
  cx.globalAlpha=1}
 function frame(t){raf=0;if(document.hidden||!seen)return;const ms=t-last;last=t;const dt=Math.min(.034,ms/1000||.016);
  if(ms<200){frames++;if(ms>24)slow++;if(frames===60){if(slow>20&&use>1800)use=Math.round(use*.7);frames=slow=0}} // fewer dots on a slow phone
  run(dt);draw();raf=requestAnimationFrame(frame)}
 function wake(){if(!W)return;if(calm.matches){cancelAnimationFrame(raf);raf=0;yaw=ty;pitch=0;appear=1;run(0,true);draw()}else if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
-function size(){const w=scene.clientWidth,h=scene.clientHeight;if(w===W&&h===H)return;const first=!W;W=w;H=h;const q=Q=Math.min(devicePixelRatio||1,2);cv.width=W*q;cv.height=H*q;cx.setTransform(q,0,0,q,0,0);if(first){view();run(0,true);if(!calm.matches)for(const p of P){const a=rnd(0,TAU),r=rnd(60,260);p.x=W/2+Math.cos(a)*r;p.y=H/2+Math.sin(a)*r}}wake()}
+function size(){const w=scene.clientWidth,h=scene.clientHeight;if(!w||w===W&&h===H)return;W=w;H=h;const q=Q=Math.min(devicePixelRatio||1,2);cv.width=W*q;cv.height=H*q;cx.setTransform(q,0,0,q,0,0);view();run(0,true);wake()}
+// App opening: the robot builds from the neck up, the orbit draws itself, then the eyes open. A tap skips it.
+function open(){go('face');appear=1;if(calm.matches){fade(hero);return}
+ openT=spin;for(const p of P){const a=rnd(0,TAU),q=rnd(80,240);p.x=W/2+Math.cos(a)*q;p.y=H/2+Math.sin(a)*q;p.vx=p.vy=p.l=0;p.wait=p.i<HEAD?.03+(p.y3+1.2)/2.2*.36:.4+p.a/TAU*.3}
+ [...$('days').children].forEach((e,i)=>e.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.5)',offset:.6},{opacity:1,transform:'none'}],{duration:240,delay:450+i*16,fill:'backwards'}));wake()}
+function skip(){if(spin-openT>1.2)return;openT=-9;$('days').getAnimations({subtree:true}).forEach(a=>a.finish());run(0,true);draw()}
+addEventListener('pointerdown',skip,true);
 function colours(){const s=getComputedStyle(document.body);ink=s.color;paper=s.backgroundColor;const e=document.createElement('i');e.style.color='var(--teal)';document.body.append(e);teal=getComputedStyle(e).color;e.remove();const r=document.documentElement.dataset.theme;stamp();dark=r?r==='dark':matchMedia('(prefers-color-scheme: dark)').matches;wake()}
 
 /* ---------- Orbit: dots open into agents, agents open into smaller dots ---------- */
@@ -189,8 +120,8 @@ scene.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefaul
 addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d&&state!=='face'){const s=TAU/count();ang=Math.round(ang/s-d)*s;turn+=calm.matches?0:d*.9;wake()}});
 const toggle=()=>go(state==='agents'?'face':'agents');$('open').onclick=$('core').onclick=toggle;
 $('agents').onclick=e=>{const b=e.target.closest('button');if(b)go('tools',b.dataset.a)};
-$('tools').onclick=e=>{const b=e.target.closest('button');if(b)say(`"${b.textContent}" will open the ${agent} chat. Not in this preview yet.`)};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='face')toggle()});
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;agent==='Study'?App.show('study'):say(`The ${agent} chat will look like the Study chat. This design shows only Study.`)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='face'&&seen&&!$('sheet').open)toggle()});
 
 function touch(x,y){if(calm.matches)return;const r=cv.getBoundingClientRect();x-=r.left;y-=r.top;if(x<0||y<-20||x>W||y>H)return leave();ptr={x,y};ty=Math.max(-.85,Math.min(.85,(x-W/2)/(W/2)*.85));tp=Math.max(-.3,Math.min(.3,(H*.45-y)/H*.6))}
 function leave(){ptr=null;ty=-.36;tp=0}
@@ -199,20 +130,19 @@ for(const n of['touchstart','touchmove'])addEventListener(n,e=>touch(e.touches[0
 for(const n of['touchend','touchcancel'])addEventListener(n,leave,{passive:true});
 
 /* ---------- Task ---------- */
-let done=false;const TASK={easy:'Watch one short video and write 3 lines about it',free:'Watch the lesson, then solve 5 practice questions'};
+let done=false;
 function mode(m){$('task').textContent=TASK[m];for(const i of['easy','free'])$(i).setAttribute('aria-pressed',i===m)}
 $('easy').onclick=()=>mode('easy');$('free').onclick=()=>mode('free');mode('easy');
 function days(){$('days').innerHTML=Array.from({length:30},(_,i)=>`<i class="${i<(done?9:8)?'y':i===8?'t':''}"></i>`).join('');$('count').textContent=`${done?9:8} of 30 days done`}days();
-$('done').onclick=()=>{done=!done;days();$('done').textContent=done?'Undo':'Done';$('done').classList.toggle('un',done);
- if(done)glad=spin+1.8;
- if(done&&!calm.matches)for(const p of P){const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy)||1,v=rnd(300,2300);p.vx+=dx/d*v+rnd(-200,200);p.vy+=dy/d*v+rnd(-200,200)}wake()};
-let sayT;function say(t){$('say').textContent=t;$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),2400)}
-document.querySelectorAll('.no').forEach(b=>b.onclick=()=>say(b.textContent+' is not in this preview yet.'));$('ask').onclick=()=>say('Chat is not in this preview yet.');
-$('theme').onclick=()=>{document.documentElement.dataset.theme=dark?'light':'dark'};
+function finish(on=!done){done=on;App.done=8+done;days();$('done').textContent=done?'Undo':'Done';$('done').classList.toggle('un',done);if(!done){tickT=glad=-9;return wake()}
+ iconPoints('tick',TICK);go('face');glad=spin+2;if(calm.matches){fade(hero);return}
+ tickT=spin;$('days').children[8].animate([{transform:'scale(.3)'},{transform:'scale(2.6)',offset:.5},{transform:'none'}],{duration:420,easing:'ease-out'});
+ for(const p of P){const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy)||1,v=rnd(300,2300);p.vx+=dx/d*v+rnd(-200,200);p.vy+=dy/d*v+rnd(-200,200)}wake()}
+$('done').onclick=()=>finish();$('ask').onclick=()=>say('This will open the Assistant chat. This design shows only Study.');
 new MutationObserver(colours).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colours);calm.addEventListener('change',wake);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colours);calm.onchange(wake);
 const h=new Date().getHours();$('hi').textContent=`Good ${h<12?'morning':h<17?'afternoon':'evening'}, Dhruv`;
-colours();size();go('face');new ResizeObserver(size).observe(scene);
+colours();size();go('face');if(!location.hash||location.hash==='#home')open();new ResizeObserver(size).observe(scene);
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)wake()}).observe(scene);document.addEventListener('visibilitychange',wake);
-}
-</script></body></html>
+window.Home={go,open,finish,middle(){const r=scene.getBoundingClientRect();return{left:r.left+r.width/2-42,top:r.top+r.height/2-52,width:84}}};
+})();

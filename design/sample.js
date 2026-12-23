@@ -1,0 +1,7 @@
+// Sample words only. Nothing here is real study material.
+const TASK={easy:'Watch one short video and write 3 lines about it',free:'Watch the lesson, then solve 5 practice questions'};
+const STAGES=['Basics','Prompts','Tools','Build','Project'];
+const DAYS=['What GenAI is','Where people use it','What tokens are','How it picks words','Where it goes wrong','Recap and quiz','Your first prompt','Clear instructions','Giving examples','Step by step prompts','Checking answers','Recap and quiz','Chat tools','Image tools','Voice tools','Free limits','Safe use','Recap and quiz','What an API is','Your first API call','Send it a document','Search your notes','A small chatbot','Recap and quiz','Pick a project','Plan it','Build, part 1','Build, part 2','Test it','Show it'];
+const FIRST={ask:'Make a revision plan for Unit 1',answer:`<p>Here is a small 3-day plan.</p><ol><li><b>Day 1</b><span>Topic 1 and Topic 2, 10 minutes</span></li><li><b>Day 2</b><span>Topic 3, then 5 practice questions</span></li><li><b>Day 3</b><span>Quick look at all three</span></li></ol><p>Send me your real syllabus and I will put in the right topics.</p>`};
+const EXAMPLES={'Explain a topic in simple words':'<p>Sure. Which topic should I explain? Type its name.</p>','Ask me 5 quick questions':'<p>Add your syllabus or a PDF first. Then I can ask you questions from it.</p>'};
+const REPLY='<p>This is a sample answer. The real Study agent is connected in Stage 3.</p>';

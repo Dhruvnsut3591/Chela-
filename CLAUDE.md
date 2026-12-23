@@ -1,0 +1,89 @@
+# Chela: rules for every session
+
+Chela is a free personal AI app for one person, Dhruv, an engineering student who also makes educational videos.
+It is used mostly on an Android phone. It is for "lazy ambitious people": **one small task, never a long list.**
+
+Dhruv does not code. **Use very simple words. Ask before moving ahead. Give one step at a time.**
+
+## Where we are
+
+- [x] Stage 1: design made (`design/`). **Waiting for the word "approved".**
+- [ ] Stage 2A: Home, Study chat, Roadmap, bottom menu. Stop and let Dhruv try it.
+- [ ] Stage 2B: everything else.
+- [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
+
+Do not start a stage before its go-ahead. After each approved stage: save to `main` and say in simple words what changed.
+Close to a usage limit: stop at a safe point and write what is left here.
+
+## Design rules (agreed so far)
+
+The first idea was a retro matchbox look. Dhruv rejected it, and also rejected a cartoon robot. The agreed look is:
+
+- **Futuristic, clean, made of dots.** The robot head is neat rows of dots with a visor and two pill eyes. Planets use the same dots.
+- **Orbit.** Tap the robot: six agents open in a 3D orbit. Tap an agent: its own small dots open. Dragging spins and tilts the logos in 3D.
+- **Colours** are only in `design/tokens.css`.
+  - Dark: background `#080A10`, text `#EEF6F6`, teal `#45CFC6`. Light: background `#EDF1F2`, text `#0A0D14`, teal `#0B8C88`.
+  - Orange `#FF6B35` with dark text is for **the one main button on a screen**, nothing else.
+  - In light mode, orange and teal are for shapes and buttons only, never for text.
+- **Fonts:** Geist 600 for titles, Atkinson Hyperlegible for reading. Both are free and stored in the project.
+- **Chat screens are the calmest:** plain background, 16px text or larger.
+- Text contrast 4.5:1 or more. Buttons 48px or more, main buttons near the thumb. Nothing cut off at 360px wide.
+- **Avoid:** purple gradients, neon glow, glass cards, grids of identical rounded cards, emojis, hard-to-read "space" fonts, copied logos or characters.
+
+## Motion rules
+
+- All timings are in one file (`design/motion.js`).
+- App opening: under 1.2 s, once per launch, a tap skips it. Finishing a task: under 1.2 s, one burst.
+- Opening an agent: 300 ms, its logo grows into the chat header and shrinks on the way back.
+- Button press 120 ms. Bottom menu 150 ms or less. No animation on typing or scrolling.
+- "Thinking...": the agent's own logo turns, and stops when the answer arrives. Shared work: a small capsule moves along a strip.
+- Still to build: the Roadmap path draws itself the first time, the rocket moves to the next day, skill cards flip and get a stamp, the robot waves after missed days.
+- Animate only position, scale, rotation and opacity. (The dots are drawn on a canvas by the graphics chip.)
+- One looping animation at a time. Pause when hidden or off screen. Motion never blocks a tap.
+- **Calm mode** (a switch, and the phone's reduced-motion setting): simple fades only.
+- Goal: 60 frames a second on a mid-range Android. Test with the processor slowed 4 times and report honestly.
+- Working screens come before animation. Short on time: skip extra motion, not features.
+
+## Content rules
+
+- **Never invent video links, PYQs or syllabus topics. If something is missing, ask Dhruv.**
+- Sample content is always marked "Sample". Study uses "Your subject" and "Unit 1" until the real syllabus arrives.
+- A topic without a checked video shows an "Add video link" button.
+- Simple English. Missed days get a kind message and a new plan that starts with revision. No guilt.
+- Easy day: about 10 minutes. Free day: harder, 45 minutes for now (a guess Dhruv can change). Both show one task.
+
+## Technical rules
+
+- Stage 2 uses React and Vite, as an installable web app (PWA) with its own icon.
+- Keep these in separate files: sample answers, AI router, saving, motion timings. Easy to add Supabase, n8n and Capacitor later.
+- Ticks, chats, settings and skill edits stay after a refresh.
+- Design these states too: empty, loading, error, offline, "free limit reached, using backup model".
+- **Never put passwords or API keys in the app code. In Stage 3, keep them on the server side.**
+- It must be free. If something cannot stay free, tell Dhruv first. Check official pages for limits before choosing.
+- Not included: the five Instagram channels, Telegram, WhatsApp, other users, payments.
+
+## All screens (for Stage 2)
+
+1. **Home:** greeting, Today panel (a separate piece, so it can be a widget later), six agents, "Ask anything" (opens Assistant with the message sent).
+2. **Agent chats:** Research, Study, Coding, Planning, Content, Assistant. Back button, two example questions, a label for agent and model, a strip for shared work.
+   Study adds syllabus units, PDF upload, PYQ analysis. Content adds topic research, scripts and captions that continue older videos, a box for YouTube links to study a style, animation prompts.
+3. **Roadmap:** type a goal, get a 30-day orbit path that becomes a course. Starts with GENAI.
+4. **Topic page:** one best video, tick box, practice questions, a place for doubts.
+5. **Missed days.** 6. **Skills:** Simple explainer, Episode script, Stickman animation; open and edit. 7. **Settings:** look, motion, reminders, connections marked "Coming later".
+
+## The design files
+
+`design/index.html` opens in any browser, with nothing to install.
+
+| File | What it holds |
+| --- | --- |
+| `tokens.css`, `style.css` | colours and fonts, then the layout |
+| `motion.js` | timings and Calm mode |
+| `art.js` | agent logos, 3D logo, planets, rocket |
+| `face.js`, `make_face.py` | the robot's dots, and the script that makes them |
+| `scene.js` | robot, 3D orbit, today's task |
+| `app.js` | screens, Study chat, Roadmap, motion panel |
+| `sample.js` | all sample words |
+| `screenshots/` | six pictures: three screens in light and dark |
+
+Not in the design yet: Skills, Settings, the topic page, the other five chats, and saving of chats and ticks.
