@@ -23,8 +23,9 @@ const LAYOUT = `
   <span></span>
 </button>`
 
-// onTool(agent, tool): a small dot was tapped. onSkip(): the opening was skipped. onHint(): the orbit opened.
-export function createScene(hero, { onTool, onSkip, onHint }) {
+// onAgent(name): an agent was tapped. onTool(agent, tool): one of its small dots was tapped.
+// onBack(): the middle was tapped while an agent is open. onHint(): the orbit opened.
+export function createScene(hero, { onAgent, onTool, onBack, onHint }) {
   hero.innerHTML = LAYOUT
   const find = (name) => hero.querySelector(name)
   const scene = find('.scene')
@@ -124,10 +125,11 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
     frames = 0,
     appear = 0
   const TILT = -0.24,
-    S = () => Math.min(1.12, H / 400)
+    S = () => Math.min(1.42, H / 400, W / 272),
+    WIDE = () => Math.min(158 * S(), W / 2 - 10) // half the width of the loose orbit around the robot
   function orbit(a, k = 1) {
     const s = S(),
-      X = Math.cos(a) * 158 * k * s,
+      X = Math.cos(a) * WIDE() * k,
       Y = Math.sin(a) * 50 * k * s
     return [
       W / 2 + X * Math.cos(TILT) - Y * Math.sin(TILT),
@@ -135,7 +137,7 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
       Math.sin(a),
     ]
   }
-  const radii = () => [Math.min(128, W / 2 - 52), Math.min(138, H / 2 - 56)]
+  const radii = () => [Math.min(150, W / 2 - 50), Math.min(state === 'tools' ? 132 : 172, H / 2 - 54)]
   // The open orbit is a real ring in 3D. Drag sideways to spin it, up or down to tilt it; the logos turn with your finger.
   const PIC = Object.fromEntries(NAMES.map((k) => [k, new Path2D(AGENTS[k].path)])),
     REST = 0.42
@@ -145,6 +147,8 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
     tilt = REST,
     turn = 0,
     turnV = 0,
+    roll = 0, // how far you turned the robot
+    rollV = 0,
     nod = 0,
     drag = null,
     moved = false,
@@ -383,8 +387,8 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
     syi = Math.sin(a)
     cxi = Math.cos(b)
     sxi = Math.sin(b)
-    cyw = Math.cos(yaw)
-    syw = Math.sin(yaw)
+    cyw = Math.cos(yaw + roll)
+    syw = Math.sin(yaw + roll)
     cp = Math.cos(pitch)
     sp = Math.sin(pitch)
   }
@@ -395,6 +399,14 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
     const idle = ptr ? 0 : Math.sin(spin * 0.45) * 0.16,
       m = Math.min(1, dt * 6)
     yaw += (ty + idle - yaw) * m
+    // Let go, and the robot turns on for a moment, then faces you again.
+    if (!drag && roll) {
+      roll += rollV * dt
+      rollV *= Math.exp(-2.4 * dt)
+      const home = Math.round(roll / TAU) * TAU
+      roll += (home - roll) * Math.min(1, dt * 4) * Math.max(0, 1 - Math.abs(rollV) / 3)
+      if (Math.abs(home - roll) < 0.002 && Math.abs(rollV) < 0.05) roll = rollV = 0
+    }
     pitch += (tp - pitch) * m
     view()
     lookX += ((ptr ? ty * 1.1 : 0) - lookX) * m
@@ -607,7 +619,6 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
   function skip() {
     if (spin - openT > 1.2) return
     openT = -9
-    onSkip()
     run(0, true)
     draw()
   }
@@ -650,7 +661,8 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
       told = true
       onHint()
     }
-    const l = next === 'face' ? 'Open agents' : next === 'agents' ? 'Close' : 'Back to agents'
+    roll = rollV = 0
+    const l = next === 'face' ? 'Open agents' : next === 'agents' ? 'Close' : 'Back to all agents'
     button.lastElementChild.textContent = l
     core.setAttribute('aria-label', l)
     ptr = null
@@ -661,7 +673,7 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
   let told = false
   listen(scene, 'pointerdown', (e) => {
     moved = false
-    if (state !== 'face' && e.isPrimary)
+    if (e.isPrimary && !e.target.closest('.open-agents'))
       drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp }
   })
   listen(window, 'pointermove', (e) => {
@@ -671,15 +683,21 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y,
       dt = Math.max(8, e.timeStamp - drag.t) / 1000
+    drag.x = e.clientX
+    drag.y = e.clientY
+    drag.t = e.timeStamp
+    if (state === 'face') {
+      roll += dx * 0.013
+      rollV = Math.max(-11, Math.min(11, rollV * 0.5 + ((dx * 0.013) / dt) * 0.5))
+      wake()
+      return
+    }
     ang -= dx / 120
     turn += dx * 0.016
     nod = Math.max(-1, Math.min(1, nod - dy * 0.012))
     tilt = Math.max(-0.72, Math.min(0.72, tilt - dy * 0.007))
     angV = Math.max(-7, Math.min(7, angV * 0.6 - (dx / 120 / dt) * 0.4))
     turnV = Math.max(-14, Math.min(14, turnV * 0.6 + ((dx * 0.016) / dt) * 0.4))
-    drag.x = e.clientX
-    drag.y = e.clientY
-    drag.t = e.timeStamp
     wake()
   })
   function drop() {
@@ -688,7 +706,7 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
       if (calm.on) {
         const s = TAU / count()
         ang = Math.round(ang / s) * s
-        turn = nod = 0
+        turn = nod = roll = 0
         tilt = REST
         wake()
       }
@@ -717,11 +735,11 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
       wake()
     }
   })
-  const toggle = () => go(state === 'agents' ? 'face' : 'agents')
+  const toggle = () => (state === 'tools' ? onBack() : go(state === 'agents' ? 'face' : 'agents'))
   button.onclick = core.onclick = toggle
   sets.agents.onclick = (e) => {
     const b = e.target.closest('button')
-    if (b) go('tools', b.dataset.a)
+    if (b) onAgent(b.dataset.a)
   }
   sets.tools.onclick = (e) => {
     const b = e.target.closest('button')
@@ -792,7 +810,11 @@ export function createScene(hero, { onTool, onSkip, onHint }) {
   listen(document, 'visibilitychange', wake)
 
   return {
-    go,
+    // Shows an agent's small dots, or goes back to all agents when that agent is closed.
+    show(name) {
+      if (name && (state !== 'tools' || agent !== name)) go('tools', name)
+      if (!name && state === 'tools') go('agents')
+    },
     open,
     celebrate,
     calmDown,

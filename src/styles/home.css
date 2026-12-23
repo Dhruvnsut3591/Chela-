@@ -1,10 +1,12 @@
 .hero {
   position: relative;
-  flex: 1 0 250px; /* takes whatever height is left */
+  flex: 1 0 290px; /* takes whatever height is left */
 }
 .scene {
   position: absolute;
-  inset: 0 0 46px;
+  inset: 0 0 60px;
+  touch-action: none; /* a finger spins the robot and the orbit */
+  cursor: grab;
 }
 .scene canvas {
   position: absolute;
@@ -34,10 +36,6 @@
   width: 104px;
   height: 104px;
   margin: -52px;
-}
-.hero.open .scene {
-  touch-action: none;
-  cursor: grab;
 }
 .open-agents {
   position: absolute;
@@ -121,76 +119,74 @@
   opacity: 1;
 }
 
-/* On a shorter phone, the open orbit borrows the space of the Today panel. */
-@media (max-height: 767px) {
-  .home:has(.hero.open) main {
+/* ---------- Home: only the robot and the menu ---------- */
+.home {
+  height: 100dvh;
+  min-height: 420px;
+}
+.hero:not(.open) .open-agents {
+  height: 56px;
+  padding: 0 26px;
+  border-radius: 28px;
+  background: var(--main);
+  color: var(--on);
+  font: 600 18px var(--title);
+}
+.open-agents:active {
+  transform: translateX(-50%) scale(0.96);
+}
+
+/* ---------- An agent: its options on top, a general chat below ---------- */
+.with-agent {
+  height: auto;
+  min-height: 100dvh;
+}
+.with-agent header {
+  justify-content: flex-start;
+  gap: 4px;
+  padding-left: 8px;
+}
+.with-agent .scene {
+  inset: 0;
+}
+.with-agent .open-agents {
+  display: none;
+}
+.agent-panel {
+  display: contents;
+}
+.agent-panel .about {
+  padding: 12px 20px 10px;
+  border-top: 1px solid var(--dim);
+}
+.agent-panel h2 {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+.agent-panel .examples {
+  padding: 0 20px 10px;
+}
+.agent-panel .examples button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agent-panel .last {
+  border-style: dashed;
+}
+.agent-panel .type {
+  border-top: 0;
+  padding-top: 2px;
+}
+/* On a shorter phone, the orbit needs the space more than the examples do. */
+@media (max-height: 719px) {
+  .agent-panel .examples button:not(.last) {
     display: none;
   }
 }
-
-/* ---------- Today ---------- */
-main {
-  padding: 6px 20px 0;
-}
-.meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 15px;
-}
-.days {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 7px;
-}
-.days i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--dim);
-}
-.days .done {
-  background: var(--ink);
-}
-.days .now {
-  background: none;
-  box-shadow: 0 0 0 2px var(--teal);
-}
-.days .pop {
-  animation: pop 420ms ease-out;
-}
-.opening .days i {
-  animation: pop 240ms calc(450ms + var(--i) * 16ms) ease-out backwards;
-}
-@keyframes pop {
-  from {
-    transform: scale(0.2);
+@media (max-height: 599px) {
+  .agent-panel .about p {
+    display: none;
   }
-  50% {
-    transform: scale(2.4);
-  }
-}
-main h2 {
-  margin-top: 9px;
-  text-wrap: balance;
-}
-.task {
-  min-height: 45px;
-  margin: 3px 0 10px;
-}
-.go {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.ask {
-  position: relative;
-  margin: 0 20px 6px;
-}
-.ask input {
-  padding-right: 56px;
-}
-.ask .round {
-  position: absolute;
-  right: 4px;
-  top: 2px;
 }

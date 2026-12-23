@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useRoute } from './route.js'
 import { onSay } from './say.js'
 
 export function Toast() {
   const [note, setNote] = useState(null)
+  const { screen } = useRoute()
+  useEffect(() => setNote((now) => (now?.hint ? null : now)), [screen])
   useEffect(() => onSay(setNote), [])
   useEffect(() => {
     if (!note) return
@@ -10,7 +13,7 @@ export function Toast() {
     return () => clearTimeout(timer)
   }, [note])
   return (
-    <div className="toast" role="status">
+    <div className={`toast${note?.hint ? ' top' : ''}`} role="status">
       {note && (
         <div key={note.key}>
           <span>{note.text}</span>

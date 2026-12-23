@@ -3,8 +3,9 @@ import { onColours, readColours } from '../art/colours.js'
 import { drawPlanet } from '../art/planet.js'
 import { calm } from '../motion/calm.js'
 
-// Only the planet you are on turns, and only while you can see it.
-export function Planet({ kind, live, reached }) {
+// Only the planet you are on turns by itself, and only while you can see it.
+// The others turn when you drag the path: they add themselves to spinners.
+export function Planet({ kind, live, reached, spinners }) {
   const canvas = useRef(null)
   useEffect(() => {
     const el = canvas.current
@@ -32,6 +33,12 @@ export function Planet({ kind, live, reached }) {
       if (seen) wake()
     })
     sight.observe(el)
+    const spin = (by) => {
+      if (!seen) return
+      turn += by
+      draw()
+    }
+    spinners.current.add(spin)
     const dropCalm = calm.onChange(wake)
     const dropColours = onColours(() => {
       colours = readColours()
@@ -42,6 +49,7 @@ export function Planet({ kind, live, reached }) {
       cancelAnimationFrame(frame)
       frame = -1 // so nothing can wake it again
       sight.disconnect()
+      spinners.current.delete(spin)
       dropCalm()
       dropColours()
       document.removeEventListener('visibilitychange', wake)

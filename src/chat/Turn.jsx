@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Logo3 } from '../art/Logo3.jsx'
+import { skillById } from '../ai/skills.js'
 import { calm } from '../motion/calm.js'
 import { retry } from './send.js'
 
@@ -36,7 +37,7 @@ function Strip({ steps, done }) {
   )
 }
 
-function Answer({ answer }) {
+export function Answer({ answer }) {
   return (
     <>
       <p>{answer.text}</p>
@@ -55,17 +56,19 @@ function Answer({ answer }) {
   )
 }
 
-// One question and its answer.
-export function Turn({ agent, turn }) {
+// One question and its answer. A fresh one rises in once, then stays still.
+export function Turn({ chat, turn, fresh }) {
   const { ask, steps, status, answer } = turn
+  const { agent } = chat
+  const rise = fresh ? ' rise' : ''
   return (
     <>
-      <p className="mine">{ask}</p>
-      <div className="answer">
+      <p className={`mine${rise}`}>{ask}</p>
+      <div className={`answer${rise}`} key={status === 'done' ? 'done' : 'wait'}>
         {status === 'done' && (
           <div className="by">
             <span>
-              {agent}, {answer.model || 'no model connected'}
+              {chat.skill ? skillById(chat.skill)?.name : agent}, {answer.model || 'no model connected'}
             </span>
             {answer.sample && <span className="tag">Sample</span>}
           </div>
@@ -81,7 +84,7 @@ export function Turn({ agent, turn }) {
         {status === 'failed' && (
           <>
             <p>This answer did not arrive.</p>
-            <button className="pill" onClick={() => retry(agent, turn)}>
+            <button className="pill" onClick={() => retry(chat.id, turn)}>
               Try again
             </button>
           </>

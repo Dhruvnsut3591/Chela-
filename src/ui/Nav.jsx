@@ -1,18 +1,18 @@
 import { Icon } from './Icon.jsx'
-import { goTo, useScreen } from './route.js'
+import { goTo, useRoute } from './route.js'
 
 const MENU = [
   ['home', 'Home'],
   ['roadmap', 'Roadmap'],
-  ['skills', 'Skills'],
+  ['drafts', 'Drafts'],
 ]
 
 export function Nav() {
-  const screen = useScreen()
+  const { name } = useRoute()
   return (
     <nav>
       {MENU.map(([id, text]) => (
-        <button key={id} aria-current={id === screen ? 'page' : undefined} onClick={() => goTo(id)}>
+        <button key={id} aria-current={id === name ? 'page' : undefined} onClick={() => goTo(id)}>
           <Icon name={id} />
           {text}
         </button>

@@ -1,5 +1,6 @@
 // Opens the built app in a pretend phone and taps through it.
 // First run: npm run build && npm run preview     Then: node tests/taps.cjs   (needs Playwright)
+// To run only some parts, name them: node tests/taps.cjs agents roadmaps
 const { chromium } = require('playwright')
 
 const URL = process.env.APP_URL || 'http://localhost:4173/'
@@ -17,10 +18,13 @@ const faults = (p, ignoreCovered = false) =>
   p.evaluate((ignoreCovered) => {
     const out = []
     const root = document.querySelector('dialog[open]') || document.querySelector('.screen:not([hidden])')
-    for (const e of root.querySelectorAll('button, input:not([type=file]), textarea, .pick')) {
+    for (const e of root.querySelectorAll('button, a, input:not([type=file]), textarea, .pick')) {
       const r = e.getBoundingClientRect()
+      const row = e.closest('.deck, .names')?.getBoundingClientRect()
       if (
         !r.width ||
+        e.closest('[inert]') ||
+        (row && (r.left < row.left || r.right > row.right)) || // waiting at the side of a row you swipe
         getComputedStyle(e).visibility === 'hidden' ||
         getComputedStyle(e).pointerEvents === 'none'
       )
@@ -29,7 +33,11 @@ const faults = (p, ignoreCovered = false) =>
       const tall = e.closest('.switch') ? e.closest('.switch').getBoundingClientRect().height : r.height
       if (tall < 47.5 || r.width < 47.5) out.push(`small: ${name} ${r.width | 0}x${r.height | 0}`)
       if (r.left < -1 || r.right > innerWidth + 1) out.push(`cut off: ${name}`)
-      if (e.tagName === 'BUTTON' && !e.matches('.core, .day') && e.scrollWidth > e.clientWidth + 1)
+      if (
+        e.tagName === 'BUTTON' &&
+        !e.matches('.core, .day, .last, .names button') &&
+        e.scrollWidth > e.clientWidth + 1
+      )
         out.push(`text spills: ${name}`)
       if (ignoreCovered || r.bottom > innerHeight || r.top < 0) {
         if (!ignoreCovered) out.push(`off screen: ${name}`)
@@ -55,6 +63,7 @@ const contrast = (p) =>
     for (const e of root.querySelectorAll('*')) {
       if (![...e.childNodes].some((t) => t.nodeType === 3 && t.data.trim()) || !e.getClientRects().length)
         continue
+      if (e.closest('[inert], .mini')) continue
       let k = e
       let bg = null
       if (e.matches('.day')) bg = nums(getComputedStyle(e, '::before').backgroundColor).slice(0, 3)
@@ -88,6 +97,29 @@ async function phone(browser, options = {}) {
   return p
 }
 
+const go = async (p, where, ms = 600) => {
+  await p.evaluate((h) => (location.hash = h), where)
+  await pause(p, ms)
+}
+const waitFor = (p, name) =>
+  p
+    .waitForFunction((n) => (location.hash.slice(1) || 'home') === n, name, { timeout: 9000 })
+    .then(
+      () => true,
+      () => false,
+    )
+const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('chela.v1')))
+
+async function drag(p, spot, dx, dy = 0) {
+  const box = await p.locator(spot).boundingBox()
+  // Something longer than the screen is held where you can see it.
+  const [x, y] = [box.x + box.width / 2, Math.min(box.y + box.height / 2, 330)]
+  await p.mouse.move(x, y)
+  await p.mouse.down()
+  for (let i = 1; i <= 6; i++) await p.mouse.move(x + (dx * i) / 6, y + (dy * i) / 6)
+  return () => p.mouse.up()
+}
+
 async function sizes(browser, width, height, colorScheme) {
   const p = await phone(browser, { viewport: { width, height }, colorScheme })
   const at = `${width}x${height} ${colorScheme}`
@@ -98,88 +130,136 @@ async function sizes(browser, width, height, colorScheme) {
     check(`${at} ${name} contrast`, c[0] >= 4.5, c.join(' '))
   }
   await look('home')
+  await p.tap('[aria-label=Settings]')
+  await pause(p, 300)
+  await look('settings')
+  await p.tap('text=Close >> visible=true')
   await p.tap('.open-agents')
   await pause(p, 900)
   await look('orbit', true)
   await p.tap('[data-a=Content]')
   await pause(p, 900)
-  await look('content dots', true)
-  await p.tap('[aria-label=Settings]')
-  await pause(p, 300)
-  await look('settings')
-  await p.tap('text=Close >> visible=true')
-  for (const id of ['study', 'assistant', 'roadmap', 'skills']) {
-    await p.evaluate((h) => (location.hash = h), id)
-    await pause(p, 500)
-    await look(id, id === 'roadmap')
+  await look('content')
+  await p.tap('.tools button >> text=Scripts')
+  await pause(p, 500)
+  await look('skill chat')
+  await p.tap('.examples button')
+  await pause(p, 1900)
+  await look('answer', true)
+  for (const id of [
+    'agent-study',
+    'roadmap',
+    'roadmap-first',
+    'drafts',
+    'drafts-skills',
+    'drafts-chats',
+    'drafts-work',
+  ]) {
+    await go(p, id, id === 'roadmap-first' ? 1700 : 700) // the path draws itself the first time
+    await look(id, id === 'roadmap-first')
   }
+  await p.tap('.page-card')
+  await pause(p, 300)
+  await look('work sheet')
+  await go(p, 'roadmap-first')
+  await p.tap('[aria-label="Add blog link"]')
+  await pause(p, 300)
+  await look('link sheet')
   await p.context().close()
 }
 
-async function home(browser) {
+async function agents(browser) {
   const p = await phone(browser)
-  check('robot opens the orbit', (await p.locator('.agents.on').count()) === 0)
+  check('home has only the robot and the menu', (await p.locator('.home button:visible').count()) === 6)
+  // Spin the robot: that must not open anything.
+  const drop = await drag(p, '.core', 90)
+  const turned = await p.locator('.hero canvas').nth(1).screenshot()
+  await drop()
+  check('the robot is drawn while you spin it', turned.length > 3000)
+  check('spinning does not open the orbit', (await p.locator('.agents.on').count()) === 0)
+  await pause(p, 400)
   await p.tap('.core')
   await pause(p, 900)
-  check('orbit is open', (await p.locator('.agents.on').count()) === 1)
-  await p.tap('[data-a=Coding]')
+  check('a tap opens the orbit', (await p.locator('.agents.on').count()) === 1)
+
+  await p.tap('[data-a=Research]')
   await pause(p, 700)
-  await p.tap('.tools button')
-  check('other agents say they come later', /next part/.test(await p.textContent('.toast')))
-  await p.tap('.open-agents')
-  await pause(p, 600)
-  await p.tap('.open-agents')
-  await pause(p, 600)
-
-  const task = await p.textContent('.task')
-  await p.tap('text=Free')
-  check('a free day changes the task', (await p.textContent('.task')) !== task)
-  await p.tap('.go .big')
-  await pause(p, 1500)
-  check('done counts the day', /^1 of 30/.test(await p.textContent('.meta')), await p.textContent('.meta'))
-  await p.reload()
-  await pause(p, 1500)
-  check('done stays after a refresh', /^1 of 30/.test(await p.textContent('.meta')))
-  check(
-    'day type stays after a refresh',
-    (await p.getAttribute('.switch button:nth-child(2)', 'aria-pressed')) === 'true',
-  )
-  await p.tap('.go .big')
-  check('undo', /^0 of 30/.test(await p.textContent('.meta')))
-
-  await p.fill('.ask input', 'What should I do today?')
-  await p.tap('.ask button')
-  await pause(p, 500)
-  check('ask anything opens the assistant', (await screen(p)) === 'assistant')
-  check('the question is already sent', (await p.textContent('.mine')) === 'What should I do today?')
-  await pause(p, 1500)
-  check('the assistant knows today', /Day 1: What GenAI is/.test(await p.textContent('.answer')))
+  check('an agent has its own screen', (await screen(p)) === 'agent-research')
+  await p.fill('.agent-panel textarea', 'What is a black hole?')
+  await p.tap('.agent-panel .send')
+  await pause(p, 400)
+  check('general chat opens', (await screen(p)).startsWith('chat-'))
+  check('general chat has no skill', (await p.textContent('.who p')) === 'General chat')
+  check('the question is already sent', (await p.textContent('.mine')) === 'What is a black hole?')
   await p.tap('[aria-label=Back]')
   await pause(p, 500)
-  check('back goes home', (await screen(p)) === 'home')
+  check('back goes to the agent', (await screen(p)) === 'agent-research')
+  check('you can carry on', /What is a black hole/.test(await p.textContent('.last')))
+  await p.tap('.tools button >> text=Compare')
+  await pause(p, 400)
+  check('an option opens a chat with its skill', (await p.textContent('.who p')) === 'Skill: Compare')
+  await p.tap('.examples button')
+  await pause(p, 1900)
+  check('the answer names the skill', /^Compare,/.test(await p.textContent('.by')))
+  await p.tap('text=See skill')
+  await p.fill('dialog textarea', 'Compare in two lines only.')
+  await p.tap('dialog >> text=Save')
+  await pause(p, 400)
+  const s = await saved(p)
+  check('a skill can be changed from its chat', s.skillEdits.compare === 'Compare in two lines only.')
+  check('general chats are not past work', s.works.length === 1 && s.works[0].skill === 'compare')
+  await p.tap('[aria-label=Back]')
+  await pause(p, 400)
+  await p.tap('[aria-label=Back]')
+  await pause(p, 700)
+  check('back again shows all agents', (await p.locator('.agents.on').count()) === 1)
+
+  // Every option of every agent leads somewhere.
+  const PAGES = {
+    Roadmap: 'roadmap',
+    Today: 'roadmap-first',
+    'My skills': 'drafts-skills',
+    'Ask anything': 'agent-assistant',
+  }
+  for (const agent of ['research', 'study', 'coding', 'planning', 'content', 'assistant']) {
+    await go(p, `agent-${agent}`, 200)
+    const names = await p.locator('.tools button').allTextContents()
+    for (const name of names) {
+      await go(p, `agent-${agent}`, 60)
+      await p.evaluate(
+        (n) => [...document.querySelectorAll('.tools button')].find((b) => b.textContent === n).click(),
+        name,
+      )
+      await pause(p, 120)
+      const now = await screen(p)
+      const fine = PAGES[name] ? now === PAGES[name] : (await p.textContent('.who p')) === `Skill: ${name}`
+      check(`${agent}: ${name}`, fine, now)
+    }
+  }
+  await go(p, 'assistant')
+  check('old address of a chat still opens', (await p.textContent('h1:visible')) === 'Assistant')
+  await go(p, 'chat-nothing')
+  check('a chat that is gone goes home', await waitFor(p, 'home'))
   await p.tap('[aria-label=Settings]')
   await p.tap('dialog >> text=Light')
   check('light look', (await p.evaluate(() => document.documentElement.dataset.theme)) === 'light')
-  await p.goBack().catch(() => {})
   await p.context().close()
 }
 
 async function study(browser) {
   const p = await phone(browser)
-  await p.tap('.open-agents')
-  await pause(p, 800)
-  await p.tap('[data-a=Study]')
-  await pause(p, 800)
-  await p.tap('.tools button:nth-child(1)')
-  await pause(p, 500)
-  check('small dot opens its panel', await p.isVisible('dialog >> text=Your syllabus'))
+  await go(p, 'agent-study', 900)
+  await p.tap('.tools button >> text=Syllabus units')
+  await pause(p, 400)
+  await p.tap('.kit >> text=Syllabus')
   await p.fill('dialog input', 'Thermodynamics')
   await p.fill('dialog textarea', 'Heat\nWork')
   await p.tap('dialog >> text=Close')
-  await pause(p, 200)
-  check('subject shows in the chat', /Thermodynamics, 2 units/.test(await p.textContent('.who')))
-  await p.tap('.examples button')
+  await go(p, 'agent-study')
+  await p.fill('.agent-panel textarea', 'Make a revision plan')
+  await p.press('.agent-panel textarea', 'Enter')
   await pause(p, 300)
+  check('subject shows in the chat', /Thermodynamics, 2 units/.test(await p.textContent('.who')))
   check('thinking shows', await p.isVisible('.thinking'))
   await pause(p, 1600)
   check('the plan uses the typed units', /Heat, 10 minutes/.test(await p.textContent('.answer')))
@@ -203,10 +283,9 @@ async function study(browser) {
   await p.tap('text=Try again')
   await pause(p, 1900)
   check('try again works', (await p.locator('.by').count()) === 4)
-  await p.tap('text=Clear')
-  check('clear empties the chat', (await p.locator('.mine').count()) === 0)
-  await p.tap('.toast >> text=Undo')
-  check('undo brings it back', (await p.locator('.mine').count()) === 4)
+  await p.tap('.chat header >> text=New')
+  await pause(p, 300)
+  check('new starts an empty chat', (await p.locator('.mine').count()) === 0)
 
   await p.tap('text=Add PDF')
   const pdf = { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') }
@@ -222,79 +301,236 @@ async function study(browser) {
   await p.context().close()
 }
 
-async function roadmap(browser) {
+async function roadmaps(browser) {
   const p = await phone(browser)
   await p.tap('nav button:nth-child(2):visible')
+  await pause(p, 900)
+  check('all roadmaps come first', (await p.textContent('.details h2')) === 'GENAI')
+  await (
+    await drag(p, '.stage', -200)
+  )()
+  await pause(p, 700)
+  check('a swipe goes to the next one', (await p.textContent('.details h2')) === 'New roadmap')
+  await p.fill('.details input', 'Fluid mechanics')
+  await p.tap('text=Make roadmap')
+  await pause(p, 1300)
+  check('the new one opens', (await p.textContent('.roadmap h1')).startsWith('Fluid mechanics'))
+  check('no invented topics', (await p.textContent('.card h2')) === 'Topic 1')
+  await p.tap('.go >> text=Done')
+  await pause(p, 900)
+  check('done counts the day', /^1 of 30/.test(await p.textContent('.roadmap header p')))
+  await p.tap('[aria-label=Back]')
   await pause(p, 600)
+  check('back shows the one you were on', (await p.textContent('.details h2')) === 'Fluid mechanics')
+  await p.tap('.names >> text=GENAI')
+  await pause(p, 500)
+  check('the other one kept its own days', /^0 of 30/.test(await p.textContent('.details .title span')))
+  await p.tap('text=Open roadmap')
+  await pause(p, 900)
+
+  const task = await p.textContent('.task')
+  await p.tap('.switch >> text=Free')
+  check('a free day changes the task', (await p.textContent('.task')) !== task)
   await p.tap('[aria-label^="Day 3,"]')
   check('a day shows its topic', (await p.textContent('.card h2')) === 'What tokens are')
+  await p.tap('[aria-label="Add video link"]')
+  await p.fill('.links-form label:nth-child(2) input', 'javascript:alert(1)')
+  await p.tap('text=Save links')
+  check('a bad link is refused', await p.isVisible('.links-form [role=alert]'))
+  await p.fill('.links-form label:nth-child(2) input', 'example.com/tokens')
+  await p.tap('text=Save links')
+  await pause(p, 300)
+  const video = p.locator('[aria-label="Open video"]')
+  check('the video logo opens your link', (await video.getAttribute('href')) === 'https://example.com/tokens')
+  check('it opens safely', (await video.getAttribute('rel')) === 'noopener noreferrer')
+  check('no link is made up', await p.isVisible('[aria-label="Add blog link"]'))
   await p.tap('text=Go to today')
-  await pause(p, 500)
-  await p.tap('.card .big')
+  await pause(p, 700)
+
+  const drop = await drag(p, '.world', 120)
+  check('the path turns in 3D', /rotateY\(\d/.test(await p.getAttribute('.world', 'style')))
+  await drop()
+  await pause(p, 700)
+  check('and comes back', !/rotateY/.test((await p.getAttribute('.world', 'style')) || ''))
+
+  await p.reload()
+  await pause(p, 900)
+  await p.tap('[aria-label^="Day 3,"]')
+  check('links stay after a refresh', (await video.count()) === 1)
+  check('the kind of day stays too', (await saved(p)).dayType.type === 'free')
+  await p.tap('.roadmap header >> text=Delete')
   await pause(p, 800)
-  check('done on the roadmap', /1 of 30/.test(await p.textContent('.roadmap header')))
-  await p.fill('.goal input', 'Fluid mechanics')
-  await p.tap('text=Make plan')
-  await pause(p, 300)
-  check('asks before losing progress', await p.isVisible('text=Change your goal?'))
-  await p.tap('dialog >> text=Keep GENAI')
-  check('keep', (await p.textContent('.roadmap h1')).startsWith('GENAI'))
-  await p.tap('text=Make plan')
-  await p.tap('dialog >> text=Start Fluid mechanics')
-  await pause(p, 300)
-  check('new plan', (await p.textContent('.roadmap h1')).startsWith('Fluid mechanics'))
-  check('no invented topics', (await p.textContent('.card h2')) === 'Topic 1')
+  check('delete goes back to the list', (await screen(p)) === 'roadmap')
+  check('one is left', (await p.locator('.names button').count()) === 2)
   await p.tap('.toast >> text=Undo')
-  check('undo gives the old plan back', /1 of 30/.test(await p.textContent('.roadmap header')))
-  await p.tap('nav button:nth-child(1):visible')
   await pause(p, 400)
-  check('home agrees', /^1 of 30/.test(await p.textContent('.meta')))
+  check('undo brings it back', (await p.locator('.names button').count()) === 3)
+  await go(p, 'roadmap-nothing')
+  check('a roadmap that is gone goes to the list', await waitFor(p, 'roadmap'))
+  await p.context().close()
+}
+
+async function drafts(browser) {
+  const p = await phone(browser)
+  await p.tap('nav button:nth-child(3):visible')
+  await pause(p, 1200)
+  for (const [label, where] of [
+    ['Chat history', 'drafts-chats'],
+    ['Past work', 'drafts-work'],
+    ['Skills', 'drafts-skills'],
+  ]) {
+    await p.locator('.stage-box button', { hasText: label }).dispatchEvent('click')
+    check(`the beagle hops to ${label}`, await waitFor(p, where), await screen(p))
+    await pause(p, 300)
+    if (label !== 'Skills') check(`${label} says it is empty`, await p.isVisible('.nothing'))
+    await p.tap('[aria-label=Back]')
+    check('back shows the board', await waitFor(p, 'drafts'))
+    await pause(p, 300)
+  }
+  // Tapping the piece itself works too, a little under its name. So does spinning the board.
+  const box = await p.locator('.stage-box button', { hasText: 'Past work' }).boundingBox()
+  await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height + 34)
+  check('a tap on the piece opens it', await waitFor(p, 'drafts-work'), await screen(p))
+  await p.tap('[aria-label=Back]')
+  await pause(p, 500)
+  const before = await p.locator('.stage-box button').first().boundingBox()
+  await (
+    await drag(p, '.stage', 80)
+  )()
+  await pause(p, 300)
+  const after = await p.locator('.stage-box button').first().boundingBox()
+  check('the board spins with a finger', Math.abs(before.x - after.x) > 5)
+  check('spinning opens nothing', (await screen(p)) === 'drafts')
+
+  await go(p, 'drafts-skills')
+  await p.tap('.agents-row >> text=Content')
+  await pause(p, 300)
+  check('six agents', (await p.locator('.agents-row button').count()) === 6)
+  const names = await p.locator('.front h2').allTextContents()
+  check(
+    'content skills',
+    names.includes('Episode script') && names.includes('Stickman animation'),
+    names.join(),
+  )
+  await p.locator('.front >> text=Edit').first().tap()
+  await pause(p, 600)
+  await p.fill('.back textarea', 'My own words')
+  await p.tap('.back >> text=Save')
+  await pause(p, 600)
+  check('a skill can be edited', (await p.locator('.front li').first().textContent()) === 'My own words')
+  await p.reload()
+  await pause(p, 700)
+  await p.tap('.agents-row >> text=Content')
+  check(
+    'the edit stays after a refresh',
+    (await p.locator('.front li').first().textContent()) === 'My own words',
+  )
+  await p.locator('.front >> text=Edit').first().tap()
+  await pause(p, 600)
+  await p.tap('.back >> text=First version')
+  await pause(p, 600)
+  check(
+    'the first version comes back',
+    (await p.locator('.front li').first().textContent()) !== 'My own words',
+  )
+  await p.locator('.front >> text=Use it').first().tap()
+  await pause(p, 400)
+  check('use it opens a chat', (await p.textContent('.who p')) === `Skill: ${names[0]}`)
+  await p.tap('.examples button')
+  await pause(p, 1900)
+  const ask = await p.textContent('.mine')
+
+  await go(p, 'drafts-chats')
+  await p.tap('.chat-row')
+  await pause(p, 400)
+  check('history opens the right chat', (await p.textContent('.mine')) === ask)
+  await go(p, 'drafts-chats')
+  await p.tap('[aria-label^="Delete chat"]')
+  check('a chat can be deleted', (await p.locator('.chat-row').count()) === 0)
+  await p.tap('.toast >> text=Undo')
+  check('and brought back', (await p.locator('.chat-row').count()) === 1)
+  await go(p, 'drafts-work')
+  await p.tap('.page-card')
+  await pause(p, 300)
+  check('past work opens in full', await p.isVisible('dialog .answer'))
+  await p.tap('dialog >> text=Open chat')
+  await pause(p, 400)
+  check('and leads to its chat', (await p.textContent('.mine')) === ask)
   await p.context().close()
 }
 
 async function days(browser) {
   const p = await phone(browser)
+  // Saved by the first version of Chela: everything must still be there.
+  await p.evaluate(() => {
+    const days = Array.from({ length: 30 }, (_, i) => ({
+      title: `Old ${i + 1}`,
+      doneOn: i ? null : '2026-12-20',
+    }))
+    const turns = [
+      { id: 'a', ask: 'Old question', steps: null, status: 'done', answer: { text: 'Old answer' } },
+    ]
+    const old = {
+      plan: { goal: 'GENAI', parts: ['A', 'B', 'C', 'D', 'E'], days },
+      chats: { Study: turns, Assistant: [] },
+      drafts: { Study: 'half', goal: 'next goal' },
+      study: { subject: 'Heat', units: 'One', pyqs: '' },
+      look: 'light',
+      motion: 'full',
+    }
+    localStorage.clear()
+    localStorage.setItem('chela.v1', JSON.stringify(old))
+    window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), { capture: true })
+  })
   await p.clock.install({ time: new Date('2026-12-23T22:00:00') })
   await p.reload()
   await p.clock.runFor(2500)
-  await p.tap('.go .big')
-  await p.clock.runFor(2000)
   check('evening greeting', /evening/.test(await p.textContent('h1')))
+  await p.evaluate(() => (location.hash = 'chat-old-study'))
+  await p.clock.runFor(700)
+  check('an old chat is still there', (await p.textContent('.mine')) === 'Old question')
+  check('old half-typed words too', (await p.inputValue('.type textarea')) === 'half')
+  await p.evaluate(() => (location.hash = 'roadmap-first'))
+  await p.clock.runFor(1500)
+  check('old progress is still there', /^1 of 30/.test(await p.textContent('.roadmap header p')))
+  await p.tap('.go >> text=Done')
+  await p.clock.runFor(1500)
+  check('after today is done, nothing more is asked', await p.isVisible('.go >> text=Undo'))
   await p.clock.fastForward('03:00:00')
   await p.clock.runFor(1000)
-  check(
-    'after midnight the next task shows',
-    /Day 2/.test(await p.textContent('.meta')),
-    await p.textContent('.meta'),
-  )
-  await p.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('chela.v1'))
-    s.plan.days.forEach((d) => (d.doneOn = '2026-01-01'))
-    localStorage.setItem('chela.v1', JSON.stringify(s))
-  })
-  await p.reload()
-  await p.clock.runFor(2000)
-  check('finished plan', /finished/.test(await p.textContent('main h2')))
-  await p.tap('text=New goal')
+  await p.evaluate(() => (location.hash = 'roadmap'))
   await p.clock.runFor(1000)
-  check('finished plan opens the roadmap', (await screen(p)) === 'roadmap')
+  const next = await p.textContent('.details p')
+  check('after midnight the next day shows', next === 'Day 3: Old 3', next)
   await p.context().close()
 }
 
 async function quiet(browser) {
   const p = await phone(browser, { reducedMotion: 'reduce' })
-  for (const id of ['home', 'study', 'roadmap']) {
-    await p.evaluate((h) => (location.hash = h), id)
-    await pause(p, 500)
+  for (const id of ['home', 'agent-study', 'roadmap', 'roadmap-first', 'drafts', 'drafts-skills']) {
+    await go(p, id, 1500)
     const moving = await p.evaluate(async () => {
       const shot = () =>
         [...document.querySelectorAll('.screen:not([hidden]) canvas')].map((c) => c.toDataURL()).join()
+      let draws = 0
+      const real = WebGLRenderingContext.prototype.drawArrays
+      WebGLRenderingContext.prototype.drawArrays = function (...a) {
+        draws++
+        return real.apply(this, a)
+      }
       const before = shot()
       await new Promise((r) => setTimeout(r, 400))
-      return before !== shot() || document.getAnimations().some((a) => a.playState === 'running')
+      WebGLRenderingContext.prototype.drawArrays = real
+      const run = document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.timeline === document.timeline)
+      return draws || before !== shot() || run.length
     })
-    check(`calm: ${id} is still`, !moving)
+    check(`calm: ${id} is still`, !moving, String(moving))
   }
+  await go(p, 'drafts')
+  await p.locator('.stage-box button', { hasText: 'Past work' }).dispatchEvent('click')
+  check('calm: a piece still opens', await waitFor(p, 'drafts-work'))
   await p.context().close()
 }
 
@@ -306,9 +542,15 @@ async function offline(browser) {
   await p.reload()
   await pause(p, 1000)
   check('opens without internet', await p.isVisible('.home h1'))
+  await go(p, 'drafts')
+  check('the board works without internet', await p.isVisible('.stage'))
   await p.context().setOffline(false)
   // Damaged saved data must not stop the app.
-  await p.evaluate(() => localStorage.setItem('chela.v1', '{broken'))
+  await p.evaluate(() => {
+    localStorage.setItem('chela.v1', '{broken')
+    window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), { capture: true })
+  })
+  await go(p, 'home', 100)
   await p.reload()
   await pause(p, 800)
   check('damaged data starts fresh', await p.isVisible('.home h1'))
@@ -316,20 +558,27 @@ async function offline(browser) {
 }
 
 ;(async () => {
-  const browser = await chromium.launch()
-  const jobs = [home, study, roadmap, days, quiet, offline].map((f) => [f.name, () => f(browser)])
+  const jobs = [agents, study, roadmaps, drafts, days, quiet, offline].map((f) => [f.name, f])
   for (const [w, h, c] of [
     [360, 640, 'dark'],
     [360, 740, 'light'],
     [360, 800, 'dark'],
     [412, 915, 'light'],
   ])
-    jobs.push([`${w}x${h}`, () => sizes(browser, w, h, c)])
-  await Promise.all(
-    jobs.map(([name, run]) =>
-      run().catch((e) => check(name, false, e.message.replace(/\s+/g, ' ').slice(0, 400))),
-    ),
-  )
+    jobs.push([`${w}x${h}`, (browser) => sizes(browser, w, h, c)])
+  const only = process.argv.slice(2)
+  const list = jobs.filter(([name]) => !only.length || only.includes(name))
+  const browser = await chromium.launch({
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  })
+  // Two at a time: 3D is slow on a computer without a graphics chip.
+  const worker = async () => {
+    for (let job; (job = list.shift());) {
+      const [name, run] = job
+      await run(browser).catch((e) => check(name, false, e.message.replace(/\s+/g, ' ').slice(0, 400)))
+    }
+  }
+  await Promise.all([worker(), worker()])
   await browser.close()
   console.log(problems ? `${problems} problems` : 'Everything passed')
   process.exit(problems ? 1 : 0)

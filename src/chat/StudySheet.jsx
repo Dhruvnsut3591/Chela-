@@ -4,12 +4,21 @@ import { setState, useStore } from '../data/store.js'
 import { Icon } from '../ui/Icon.jsx'
 import { Sheet } from '../ui/Sheet.jsx'
 
-// Full name (used by the orbit), then the short name on the button.
-export const STUDY_TOOLS = [
-  ['Syllabus units', 'Syllabus'],
-  ['PDF upload', 'Add PDF'],
-  ['PYQ analysis', 'PYQs'],
-]
+// The panels where you keep your real study material, with the short name on the button.
+export const STUDY_TOOLS = {
+  syllabus: { short: 'Syllabus', title: 'Your syllabus' },
+  pdfs: { short: 'Add PDF', title: 'Your PDFs' },
+  pyqs: { short: 'PYQs', title: 'Your PYQs' },
+}
+const NEEDS = {
+  'syllabus-units': ['syllabus'],
+  'pdf-upload': ['pdfs'],
+  'pyq-analysis': ['pyqs'],
+  'revision-plan': ['syllabus'],
+  'simple-explainer': [],
+}
+// Which panels a Study chat needs. A general chat gets all three.
+export const toolsFor = (skill) => NEEDS[skill] || Object.keys(STUDY_TOOLS)
 
 const useStudy = () => [
   useStore((s) => s.study),
@@ -123,15 +132,12 @@ function Pyqs() {
   )
 }
 
+const BODY = { syllabus: Syllabus, pdfs: Pdfs, pyqs: Pyqs }
+
 export function StudySheet({ tool, onClose }) {
-  const Body = { 'Syllabus units': Syllabus, 'PDF upload': Pdfs, 'PYQ analysis': Pyqs }[tool]
+  const Body = BODY[tool]
   return (
-    <Sheet
-      title={
-        { 'Syllabus units': 'Your syllabus', 'PDF upload': 'Your PDFs', 'PYQ analysis': 'Your PYQs' }[tool]
-      }
-      onClose={onClose}
-    >
+    <Sheet title={STUDY_TOOLS[tool].title} onClose={onClose}>
       <Body />
       <button className="big main wide" onClick={onClose}>
         Close

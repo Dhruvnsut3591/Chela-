@@ -103,25 +103,21 @@ nav button {
 nav [aria-current] {
   font-weight: 700;
 }
+nav svg {
+  transition: transform var(--press);
+}
+nav button:active svg {
+  transform: perspective(70px) rotateX(34deg) scale(0.88);
+}
 nav [aria-current] svg {
   stroke-width: 2.6;
+  animation: settle 260ms ease-out;
 }
-.page {
-  flex: 1;
-  padding: 16px 20px;
+@keyframes settle {
+  from {
+    transform: perspective(70px) rotateY(-70deg);
+  }
 }
-.skills li {
-  padding: 16px 0;
-  border-top: 1px solid var(--dim);
-}
-.skills ul {
-  margin-top: 20px;
-}
-.skills h2 {
-  font-size: 20px;
-  margin-bottom: 4px;
-}
-
 /* ---------- Buttons ---------- */
 .round {
   width: 48px;
@@ -157,6 +153,14 @@ nav [aria-current] svg {
 }
 .big.plain {
   border: 1.5px solid var(--ink);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pair .big {
+  padding: 0 8px;
 }
 .wide {
   width: 100%;
@@ -214,7 +218,25 @@ textarea {
   opacity: 0.75;
 }
 
-/* ---------- 3D logo ---------- */
+/* ---------- 3D ---------- */
+.stage-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 170px;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+/* Leans towards the finger (Tilt.jsx), then goes flat again. */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 180ms ease-out;
+}
 .logo3 {
   display: block;
   width: 44px;
@@ -235,6 +257,11 @@ textarea {
   background: var(--bg);
   transform-style: preserve-3d;
   transform: rotateX(10deg) rotateY(-24deg);
+  transition: transform 420ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.logo3:active b,
+:active > .logo3 b {
+  transform: rotateX(10deg) rotateY(156deg);
 }
 .logo3 svg {
   grid-area: 1 / 1;
@@ -302,6 +329,14 @@ dialog::backdrop {
   bottom: calc(140px + var(--bottom));
   width: min(390px, calc(100% - 40px));
   transform: translateX(-50%);
+}
+.toast.top {
+  top: calc(58px + var(--top));
+  bottom: auto;
+  text-align: center;
+}
+.toast.top span {
+  flex: 1;
 }
 .toast div {
   display: flex;

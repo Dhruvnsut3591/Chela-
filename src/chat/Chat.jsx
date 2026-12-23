@@ -1,72 +1,72 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Logo3 } from '../art/Logo3.jsx'
-import { EXAMPLES } from '../ai/samples.js'
-import { getState, setDraft, setState, useStore } from '../data/store.js'
+import { GENERAL } from '../ai/samples.js'
+import { skillById } from '../ai/skills.js'
+import { getState, useStore } from '../data/store.js'
+import { SkillEditor } from '../drafts/SkillEditor.jsx'
 import { fade, flyIn } from '../motion/fly.js'
 import { Icon } from '../ui/Icon.jsx'
-import { goBack, left } from '../ui/route.js'
+import { goBack, goTo, left } from '../ui/route.js'
 import { say } from '../ui/say.js'
-import { clearChat, send } from './send.js'
-import { StudySheet, STUDY_TOOLS } from './StudySheet.jsx'
+import { Sheet } from '../ui/Sheet.jsx'
+import { openChat, send } from './send.js'
+import { StudySheet, STUDY_TOOLS, toolsFor } from './StudySheet.jsx'
 import { Turn } from './Turn.jsx'
+import { TypeBox } from './TypeBox.jsx'
 
-const NONE = []
 // The braces matter: scrollTo gives back a value that React would mistake for a clean-up step.
 const toEnd = () => {
   scrollTo(0, document.documentElement.scrollHeight)
 }
-const WELCOME = {
-  Study: ['What are we studying?', 'Ask me anything, or tap one of these.'],
-  Assistant: ['How can I help?', 'Ask me anything. I can also point you to the right agent.'],
+
+export function Chat({ id }) {
+  const chat = useStore((s) => s.chats.find((c) => c.id === id))
+  useEffect(() => {
+    if (chat) return
+    say('That chat is not here any more.')
+    location.replace('#home')
+  }, [chat])
+  return chat ? <Talk chat={chat} /> : null
 }
 
-// The calmest screen: plain background, big text, very little movement.
-export function Chat({ agent }) {
-  const turns = useStore((s) => s.chats[agent]) || NONE
-  const draft = useStore((s) => s.drafts[agent]) || ''
+// The calmest screen: plain background, big text, and the words never move while you read.
+function Talk({ chat }) {
+  const { id, agent, turns } = chat
+  const skill = skillById(chat.skill)
   const study = useStore((s) => s.study)
-  const [tool, setTool] = useState(() => (agent === 'Study' ? getState().studyTool : null))
+  const [panel, setPanel] = useState(null) // 'skill', or the name of a Study panel
+  const [old] = useState(() => new Set(turns.map((t) => t.id))) // these were here before: no motion
   const screen = useRef(null)
-  const box = useRef(null)
 
   useLayoutEffect(() => {
     fade(screen.current)
-    if (left.screen === 'home') flyIn(screen.current.querySelector('[data-fly]'), left.rect)
+    if (left.screen === 'home' || left.screen === 'agent')
+      flyIn(screen.current.querySelector('[data-fly]'), left.rect)
     left.screen = null
-    if (getState().studyTool) setState({ studyTool: null })
   }, [])
 
   // Stay at the newest message, also when the keyboard opens.
   const last = turns.at(-1)
   useLayoutEffect(toEnd, [turns.length, last?.status])
   useEffect(() => {
-    const follow = () => document.activeElement === box.current && toEnd()
+    const follow = () => document.activeElement?.matches('.chat textarea') && toEnd()
     addEventListener('resize', follow)
     return () => removeEventListener('resize', follow)
   }, [])
 
-  function submit(e) {
-    e?.preventDefault()
-    if (!draft.trim()) return box.current.focus()
-    send(agent, draft)
-    setDraft(agent, '')
-  }
-
-  function clear() {
-    const undo = clearChat(agent)
-    say('Chat cleared.', { label: 'Undo', run: undo })
-  }
-
   const units = study.units.split('\n').filter((u) => u.trim()).length
-  const about =
-    agent === 'Study'
+  const about = skill
+    ? `Skill: ${skill.name}`
+    : agent === 'Study'
       ? `${study.subject.trim() || 'Your subject'}, ${units ? `${units} unit${units > 1 ? 's' : ''}` : 'Unit 1'}`
-      : 'Finds the right helper'
+      : 'General chat'
+  const examples = (skill || GENERAL[agent]).examples
+  const tools = agent === 'Study' ? toolsFor(chat.skill) : []
 
   return (
     <section className="screen chat" ref={screen}>
       <header>
-        <button className="round" aria-label="Back" onClick={goBack}>
+        <button className="round" aria-label="Back" onClick={() => goBack(`agent-${agent.toLowerCase()}`)}>
           <Icon name="back" size={26} />
         </button>
         <Logo3 agent={agent} fly />
@@ -75,38 +75,47 @@ export function Chat({ agent }) {
           <p>{about}</p>
         </div>
         {turns.length > 0 && (
-          <button className="pill" onClick={clear}>
-            Clear
+          <button className="pill" onClick={() => goTo(`chat-${openChat(agent, chat.skill)}`)}>
+            New
           </button>
         )}
       </header>
 
-      {agent === 'Study' && (
-        <div className="kit">
-          {STUDY_TOOLS.map(([name, short]) => (
-            <button key={name} className="pill" onClick={() => setTool(name)}>
-              {short}
+      {(skill || tools.length > 0) && (
+        <div className="kit" style={{ '--n': tools.length + (skill ? 1 : 0) }}>
+          {tools.map((tool) => (
+            <button key={tool} className="pill" onClick={() => setPanel(tool)}>
+              {STUDY_TOOLS[tool].short}
             </button>
           ))}
+          {skill && (
+            <button className="pill" onClick={() => setPanel('skill')}>
+              See skill
+            </button>
+          )}
         </div>
       )}
 
       <div className="log" aria-live="polite">
         {turns.length === 0 && (
           <div className="empty">
-            <h2>{WELCOME[agent][0]}</h2>
-            <p>{WELCOME[agent][1]}</p>
+            <h2>{skill ? skill.name : GENERAL[agent].ask}</h2>
+            <p>
+              {skill
+                ? `${skill.about}. Type below, or tap one of these.`
+                : 'Ask me anything, or tap one of these.'}
+            </p>
           </div>
         )}
         {turns.map((turn) => (
-          <Turn key={turn.id} agent={agent} turn={turn} />
+          <Turn key={turn.id} chat={chat} turn={turn} fresh={!old.has(turn.id)} />
         ))}
         {turns.length < 2 && last?.status !== 'thinking' && (
           <div className="examples">
-            {EXAMPLES[agent]
+            {examples
               .filter((text) => text !== last?.ask)
               .map((text) => (
-                <button key={text} onClick={() => send(agent, text)}>
+                <button key={text} onClick={() => send(id, text)}>
                   {text}
                 </button>
               ))}
@@ -114,25 +123,15 @@ export function Chat({ agent }) {
         )}
       </div>
 
-      <form className="type" onSubmit={submit}>
-        <textarea
-          ref={box}
-          rows={1}
-          value={draft}
-          onChange={(e) => setDraft(agent, e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e)
-          }}
-          placeholder={agent === 'Study' ? 'Ask about your subject' : 'Ask anything'}
-          aria-label="Message"
-          enterKeyHint="send"
-        />
-        <button className="send" aria-label="Send">
-          <Icon name="up" />
-        </button>
-      </form>
+      <TypeBox name={`chat-${id}`} hint={`Ask ${agent}`} onSend={(text) => send(id, text)} />
 
-      {tool && <StudySheet tool={tool} onClose={() => setTool(null)} />}
+      {panel === 'skill' && (
+        <Sheet title={skill.name} onClose={() => setPanel(null)}>
+          <p>This chat follows these words. Change them, and the next answers follow the new ones.</p>
+          <SkillEditor id={skill.id} edits={getState().skillEdits} onDone={() => setPanel(null)} />
+        </Sheet>
+      )}
+      {panel && panel !== 'skill' && <StudySheet tool={panel} onClose={() => setPanel(null)} />}
     </section>
   )
 }

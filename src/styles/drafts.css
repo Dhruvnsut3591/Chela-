@@ -1,0 +1,279 @@
+/* ---------- The board with the beagle ---------- */
+.board .stage-box button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 4px;
+  font: 600 17px var(--title);
+  white-space: nowrap;
+}
+.board .stage-box span {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+/* ---------- The frame of each part ---------- */
+.part header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+  justify-content: flex-start;
+  gap: 6px;
+  padding: calc(8px + var(--top)) 16px 8px 8px;
+}
+.part header p {
+  font-size: 15px;
+}
+.part .dock {
+  margin-top: auto;
+  padding-top: 0;
+}
+.nothing {
+  margin: auto 0;
+  padding: 20px;
+  text-wrap: balance;
+}
+.nothing p {
+  margin: 6px 0 18px;
+}
+.more {
+  margin: 16px 20px;
+}
+
+/* ---------- Skills: one big card at a time ---------- */
+.agents-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 4px 8px 0;
+}
+.agents-row button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 0 6px;
+  min-height: 64px;
+  font-size: 13px;
+}
+.agents-row .logo3 {
+  width: 38px;
+  height: 38px;
+}
+.agents-row [aria-pressed='true'] {
+  font-weight: 700;
+}
+.agents-row [aria-pressed='true'] .logo3 b {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.agents-row [aria-pressed='true'] .logo3 svg:last-child {
+  color: var(--bg);
+}
+.deck {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 10px 0 16px;
+}
+.slot {
+  flex: 0 0 calc(100% - 64px);
+  margin-left: 12px;
+  scroll-snap-align: center;
+  display: grid;
+}
+.slot:first-child {
+  margin-left: 32px;
+}
+.slot:last-child {
+  padding-right: 32px;
+  flex-basis: calc(100% - 32px);
+}
+/* Cards turn like pages in a ring while you swipe. The browser moves them without the app's help. */
+@supports (animation-timeline: view(inline)) {
+  .slot {
+    animation: ring linear both;
+    animation-timeline: view(inline);
+  }
+  @keyframes ring {
+    from {
+      transform: perspective(900px) translateX(-10%) rotateY(-34deg) scale(0.9);
+    }
+    50% {
+      transform: none;
+    }
+    to {
+      transform: perspective(900px) translateX(10%) rotateY(34deg) scale(0.9);
+    }
+  }
+}
+.skill-card {
+  display: grid;
+  min-height: 380px;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.skill-card.turned {
+  transform: perspective(2000px) rotateX(0deg) rotateY(180deg);
+}
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 6px 0 -1px var(--teal); /* the thick edge under the card */
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+.face .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  font-size: 15px;
+}
+.face h2 {
+  margin: 6px 0 2px;
+  font-size: 26px;
+}
+.face ul {
+  flex: 1;
+  margin: 14px 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.face li {
+  position: relative;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.face li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.skill-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+}
+.skill-editor textarea {
+  flex: 1;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.face.back .skill-editor {
+  margin-top: 10px;
+}
+
+/* ---------- Chat history ---------- */
+.chats ul {
+  padding: 0 12px 16px 20px;
+}
+.chats li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--dim);
+}
+.chat-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 8px 0;
+  text-align: left;
+}
+.chat-row > span:last-child {
+  display: grid;
+  gap: 1px;
+}
+.chat-row b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chats small,
+.works small {
+  font-size: 15px;
+}
+
+/* ---------- Past work: small pages with the real answer on them ---------- */
+.works ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 18px;
+  padding: 10px 24px 24px;
+}
+.page-card {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  text-align: left;
+  line-height: 1.25;
+}
+.paper {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 14px;
+  padding: 12px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px 22px 3px 3px;
+  /* The pages lying under this one. */
+  box-shadow:
+    4px 4px 0 -1.5px var(--bg),
+    4px 4px 0 0 var(--teal),
+    8px 8px 0 -1.5px var(--bg),
+    8px 8px 0 0 var(--teal);
+}
+/* The same answer, drawn at half size. */
+.mini {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: calc(200% - 48px);
+  display: grid;
+  gap: 8px;
+  font-size: 17px;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+}
+.mini dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.mini dl div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  border-top: 1px solid var(--ink);
+  padding-top: 6px;
+}
+@media (max-height: 700px) {
+  .skill-card {
+    min-height: 330px;
+  }
+}

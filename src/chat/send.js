@@ -1,52 +1,79 @@
 import { askAgent } from '../ai/router.js'
 import { stepsFor } from '../ai/samples.js'
+import { skillText } from '../ai/skills.js'
 import { getState, setState } from '../data/store.js'
 import { dayText } from '../data/day.js'
 import { todayIndex } from '../roadmap/plan.js'
 
-const change = (agent, edit) =>
-  setState((s) => ({ chats: { ...s.chats, [agent]: edit(s.chats[agent] || []) } }))
-const changeTurn = (agent, id, values) =>
-  change(agent, (turns) => turns.map((t) => (t.id === id ? { ...t, ...values } : t)))
+const find = (id) => getState().chats.find((c) => c.id === id)
+const change = (id, edit) =>
+  setState((s) => ({ chats: s.chats.map((c) => (c.id === id ? { ...c, ...edit(c) } : c)) }))
+const changeTurn = (id, turnId, values) =>
+  change(id, (c) => ({ turns: c.turns.map((t) => (t.id === turnId ? { ...t, ...values } : t)) }))
+
+// Opens a chat with an agent, with or without a skill, and gives back its id.
+// An empty chat of the same kind is used again, so they do not pile up.
+export function openChat(agent, skill = null) {
+  const empty = getState().chats.find((c) => c.agent === agent && c.skill === skill && !c.turns.length)
+  if (empty) return empty.id
+  const chat = { id: crypto.randomUUID(), agent, skill, at: Date.now(), turns: [] }
+  setState((s) => ({ chats: [chat, ...s.chats] }))
+  return chat.id
+}
 
 function context() {
-  const { plan, study } = getState()
-  const i = todayIndex(plan, dayText())
-  return { study, today: i < 0 ? null : { number: i + 1, title: plan.days[i].title } }
+  const { plans, planId, study } = getState()
+  const plan = plans.find((p) => p.id === planId) || plans[0]
+  const i = plan ? todayIndex(plan, dayText()) : -1
+  return { study, today: i < 0 ? null : { goal: plan.goal, number: i + 1, title: plan.days[i].title } }
 }
 
 // The answer is saved even if you leave the chat while it is thinking.
-async function answer(agent, id, text) {
+async function answer(id, turnId, text) {
+  const { agent, skill } = find(id)
+  const follow = skill && { id: skill, text: skillText(skill, getState().skillEdits) }
   try {
-    changeTurn(agent, id, { status: 'done', answer: await askAgent({ agent, text, context: context() }) })
+    const reply = await askAgent({ agent, skill: follow, text, context: context() })
+    if (!find(id)?.turns.some((t) => t.id === turnId)) return // the chat was deleted meanwhile
+    changeTurn(id, turnId, { status: 'done', answer: reply })
+    // Work made with a skill is also kept in Drafts, Past work.
+    const work = { id: turnId, chatId: id, agent, skill, at: Date.now(), ask: text, answer: reply }
+    if (skill) setState((s) => ({ works: [work, ...s.works.filter((w) => w.id !== turnId)] }))
   } catch {
-    changeTurn(agent, id, { status: 'failed' })
+    changeTurn(id, turnId, { status: 'failed' })
   }
 }
 
-export function send(agent, text) {
+export function send(id, text) {
   const ask = text.trim()
-  if (!ask) return
-  const id = crypto.randomUUID()
-  change(agent, (turns) => [
-    ...turns,
-    { id, ask, steps: stepsFor(agent, ask), status: 'thinking', answer: null },
-  ])
-  answer(agent, id, ask)
+  const chat = find(id)
+  if (!ask || !chat) return
+  const turn = {
+    id: crypto.randomUUID(),
+    ask,
+    steps: stepsFor(chat.agent, chat.skill, ask),
+    status: 'thinking',
+    answer: null,
+  }
+  change(id, (c) => ({ at: Date.now(), turns: [...c.turns, turn] }))
+  answer(id, turn.id, ask)
 }
 
-export function retry(agent, turn) {
-  changeTurn(agent, turn.id, { status: 'thinking' })
-  answer(agent, turn.id, turn.ask)
+export function retry(id, turn) {
+  changeTurn(id, turn.id, { status: 'thinking' })
+  answer(id, turn.id, turn.ask)
 }
 
-// Empties the chat, and gives back a way to undo it.
-export function clearChat(agent) {
-  const old = getState().chats[agent] || []
-  change(agent, () => [])
-  return () =>
-    change(agent, (now) => [
-      ...old.map((t) => (t.status === 'thinking' ? { ...t, status: 'failed' } : t)),
-      ...now,
-    ])
+// Takes something out of a saved list, and gives back a way to undo it.
+export function takeOut(listName, id) {
+  const at = getState()[listName].findIndex((x) => x.id === id)
+  const old = getState()[listName][at]
+  setState((s) => ({ [listName]: s[listName].filter((x) => x.id !== id) }))
+  return () => {
+    // An answer that was still coming when it was deleted will not arrive any more.
+    const back = old.turns
+      ? { ...old, turns: old.turns.map((t) => (t.status === 'thinking' ? { ...t, status: 'failed' } : t)) }
+      : old
+    setState((s) => ({ [listName]: [...s[listName].slice(0, at), back, ...s[listName].slice(at)] }))
+  }
 }

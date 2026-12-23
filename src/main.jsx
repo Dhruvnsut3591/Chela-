@@ -6,6 +6,7 @@ import './styles/base.css'
 import './styles/home.css'
 import './styles/chat.css'
 import './styles/roadmap.css'
+import './styles/drafts.css'
 
 // Ask the phone not to clear Chela's saved things when storage runs low.
 navigator.storage?.persist?.().catch(() => {})

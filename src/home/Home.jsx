@@ -1,56 +1,52 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { setDraft, setState, useStore } from '../data/store.js'
+import { AgentPanel } from '../agents/AgentPanel.jsx'
+import { skillFor } from '../ai/skills.js'
+import { openChat } from '../chat/send.js'
+import { getState } from '../data/store.js'
 import { flyBack } from '../motion/fly.js'
-import { send } from '../chat/send.js'
+import { cheer } from '../roadmap/save.js'
 import { SettingsSheet } from '../settings/SettingsSheet.jsx'
 import { Icon } from '../ui/Icon.jsx'
 import { Nav } from '../ui/Nav.jsx'
-import { goTo, left } from '../ui/route.js'
-import { say } from '../ui/say.js'
+import { goBack, goTo, left } from '../ui/route.js'
+import { hint } from '../ui/say.js'
 import { createScene } from './scene.js'
-import { TodayPanel } from './TodayPanel.jsx'
 
 let opened = false // the opening plays once each time the app starts
 let hinted = false
 
 const greeting = (hour) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening')
 
-export function Home({ hidden }) {
+// Options that open a page. Every other small dot opens a chat with its own skill.
+const PAGES = {
+  Roadmap: () => goTo('roadmap'),
+  Today: () => goTo(getState().plans.length ? `roadmap-${getState().planId}` : 'roadmap'),
+  'My skills': () => goTo('drafts-skills'),
+  'Ask anything': () => document.querySelector('.agent-panel textarea')?.focus(),
+}
+function onTool(agent, tool) {
+  if (PAGES[tool]) PAGES[tool]()
+  else goTo(`chat-${openChat(agent, skillFor(agent, tool).id)}`)
+}
+
+// Two screens in one, so the robot and the orbit never have to be built again:
+// Home (the robot), and an agent (its options on top, a general chat box below).
+export function Home({ hidden, agent }) {
   const hero = useRef(null)
   const scene = useRef(null)
-  const screen = useRef(null)
-  const [opening, setOpening] = useState(false)
   const [settings, setSettings] = useState(false)
-  const ask = useStore((s) => s.drafts.home) || ''
-
-  // What each small dot in the orbit does.
-  function onTool(agent, tool) {
-    if (agent === 'Study') {
-      if (tool === 'Revision plan') setDraft('Study', 'Make a revision plan')
-      setState({ studyTool: tool === 'Revision plan' ? null : tool })
-      return goTo('study')
-    }
-    if (tool === 'Roadmap') return goTo('roadmap')
-    if (tool === 'Today') return scene.current.go('face')
-    if (tool === 'Ask anything') return goTo('assistant')
-    if (tool === 'Pick an agent') return scene.current.go('agents')
-    if (tool === 'My skills') return goTo('skills')
-    say(`${agent} comes in the next part of the app.`)
-  }
 
   useEffect(() => {
     scene.current = createScene(hero.current, {
+      onAgent: (name) => goTo(`agent-${name.toLowerCase()}`),
       onTool,
-      onSkip: () => setOpening(false),
+      onBack: () => goBack(),
       onHint() {
-        if (!hinted) say('Drag the orbit to spin the logos.')
+        if (!hinted) hint('Drag to spin. Tap one to open.')
         hinted = true
       },
     })
-    if (!opened && !hidden) {
-      scene.current.open()
-      setOpening(true)
-    }
+    if (!opened && !hidden && !agent) scene.current.open()
     // React checks twice while developing, so mark it as opened a moment later.
     const timer = setTimeout(() => (opened = true))
     return () => {
@@ -59,48 +55,46 @@ export function Home({ hidden }) {
     }
   }, [])
 
+  useEffect(() => {
+    if (hidden) return
+    scene.current.show(agent)
+    // You finished a day on a roadmap: the robot is happy about it, once.
+    if (!agent && cheer.due) scene.current.celebrate()
+    if (!agent) cheer.due = false
+  }, [hidden, agent])
+
   useLayoutEffect(() => {
-    if (hidden || !['study', 'assistant'].includes(left.screen)) return
-    const middle = hero.current.querySelector('[data-fly]')
-    flyBack(left.logo, left.rect, middle?.getBoundingClientRect())
+    if (hidden) return
+    if (left.screen === 'chat' && agent)
+      flyBack(left.logo, left.rect, hero.current.querySelector('[data-fly]')?.getBoundingClientRect())
     left.screen = null
   }, [hidden])
 
-  function submit(e) {
-    e.preventDefault()
-    if (!ask.trim()) return screen.current.querySelector('.ask input').focus()
-    document.activeElement?.blur()
-    send('Assistant', ask)
-    setDraft('home', '')
-    goTo('assistant')
-  }
-
   return (
-    <section className={`screen home${opening ? ' opening' : ''}`} hidden={hidden} ref={screen}>
-      <header>
-        <h1>{greeting(new Date().getHours())}, Dhruv</h1>
-        <button className="round" aria-label="Settings" onClick={() => setSettings(true)}>
-          <Icon name="settings" size={26} />
-        </button>
-      </header>
-      <section className="hero" ref={hero} aria-label="Chela and your agents" />
-      <TodayPanel onFinish={() => scene.current.celebrate()} onUndo={() => scene.current.calmDown()} />
-      <div className="dock">
-        <form className="ask" onSubmit={submit}>
-          <input
-            value={ask}
-            onChange={(e) => setDraft('home', e.target.value)}
-            placeholder="Ask anything"
-            aria-label="Ask anything"
-            autoComplete="off"
-            enterKeyHint="send"
-          />
-          <button className="round" aria-label="Ask">
-            <Icon name="right" />
+    <section className={`screen home${agent ? ' with-agent' : ''}`} hidden={hidden}>
+      {agent ? (
+        <header>
+          <button className="round" aria-label="Back" onClick={() => goBack()}>
+            <Icon name="back" size={26} />
           </button>
-        </form>
-        <Nav />
-      </div>
+          <h1>{agent}</h1>
+        </header>
+      ) : (
+        <header>
+          <h1>{greeting(new Date().getHours())}, Dhruv</h1>
+          <button className="round" aria-label="Settings" onClick={() => setSettings(true)}>
+            <Icon name="settings" size={26} />
+          </button>
+        </header>
+      )}
+      <section className="hero" ref={hero} aria-label="Chela and your agents" />
+      {agent ? (
+        <AgentPanel key={agent} agent={agent} />
+      ) : (
+        <div className="dock">
+          <Nav />
+        </div>
+      )}
       {settings && <SettingsSheet onClose={() => setSettings(false)} />}
     </section>
   )
