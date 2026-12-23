@@ -7,6 +7,8 @@ Dhruv does not code. **Use very simple words. Ask before moving ahead. Give one 
 
 ## Where we are
 
+The full step list is in `PLAN.md`. Tick things off there as they are finished.
+
 - [x] Stage 1: design made (`design/`). **Waiting for the word "approved".**
 - [ ] Stage 2A: Home, Study chat, Roadmap, bottom menu. Stop and let Dhruv try it.
 - [ ] Stage 2B: everything else.
