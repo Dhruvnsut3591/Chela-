@@ -10,8 +10,8 @@ Dhruv does not code. **Use very simple words. Ask before moving ahead. Give one 
 The full step list is in `PLAN.md`. Tick things off there as they are finished.
 
 - [x] Stage 1: design, in `design/`. Approved and saved to `main`.
-- [ ] Stage 2A, second round (in progress): Dhruv tried the first app and asked for a new look. See "The new look" below.
-      Samples are ready in `design/look2/`. **Waiting for Dhruv to pick one of each. Build nothing before that.**
+- [ ] Stage 2A, second round: the new look is built and on the private page "Chela preview".
+      **Waiting for Dhruv to try it.** After "approved": save to `main`, then Stage 2B.
 - [ ] Stage 2B: everything else.
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 
@@ -37,20 +37,23 @@ The first idea was a retro matchbox look. Dhruv rejected it, and also rejected a
 
 Where this differs from other parts of this file, this part wins.
 
-- **Home:** only the robot, much bigger, and the bottom menu. No Today panel and no "Ask anything" box.
+- **Home:** only the robot, much bigger, and the bottom menu. No Today panel and no "Ask anything" box. A finger spins the robot.
 - **Agent:** its options in 3D on top and a general chat box below, on one screen. Tapping an option opens a chat that follows that skill.
-- **Roadmap tab:** a page with many roadmaps. Tapping one opens the spaceship path. The day's task, Easy or Free, and Done live there.
+  Four options do not open a chat: Planning's Roadmap and Today, Assistant's My skills and Ask anything.
+- **Roadmap tab:** all roadmaps, one big dotted shape at a time. Tapping one opens the spaceship path. The day's task, Easy or Free, and Done live there.
   Each day has a small blog logo and video logo. Dhruv adds the links.
-- **Drafts** takes the place of Skills in the menu. A 3D chessboard with a beagle, in dots, that hops to Skills, Chat history or Past work.
+- **Drafts** takes the place of Skills in the menu. Floating 3D blocks with a beagle, in dots, that hops to Skills, Chat history or Past work.
 - **3D movement in every part**, but the words in a chat stay still.
 - Before choosing any new look, show Dhruv a small preview and ask.
 - Ideas came from lio.studio (roadmaps) and www.dapan.es (chessboard). Our art is our own. Never copy theirs.
 
-Choices to make (samples in `design/look2/`, private page "Chela looks to pick"):
-beagle A clean, B fine or C big dots; Drafts A endless floor or B floating blocks; Roadmaps A one at a time or B mind map.
+Dhruv said "use your favourites", so: beagle A (clean dots), Drafts B (floating blocks), Roadmaps A (one at a time).
 
-`design/look2/halftone.js` draws a true 3D scene as dots with the graphics chip. `world.js` holds the shapes. Two things learned:
-a fully solid panel over the canvas can hide the wrong half of it (keep the panel at opacity .998), and on a slow phone use fewer dots.
+The big 3D scenes are true 3D, drawn as dots by the graphics chip (`src/dots/`). Things learned:
+
+- A fully solid panel over such a canvas can hide the wrong half of it (keep the panel at opacity .998, or beside the canvas).
+- On a slow phone the app uses bigger and fewer dots by itself. Without 3D support, the names still show and still open.
+- Each scene is made once and kept, and gets ready quietly a few seconds after the app opens.
 
 ## Motion rules
 
@@ -59,7 +62,8 @@ a fully solid panel over the canvas can hide the wrong half of it (keep the pane
 - Opening an agent: 300 ms, its logo grows into the chat header and shrinks on the way back.
 - Button press 120 ms. Bottom menu 150 ms or less. No animation on typing or scrolling.
 - "Thinking...": the agent's own logo turns, and stops when the answer arrives. Shared work: a small capsule moves along a strip.
-- Still to build: the Roadmap path draws itself the first time, the rocket moves to the next day, skill cards flip and get a stamp, the robot waves after missed days.
+- Built: the path draws itself the first time, the rocket flies to the next day, skill cards turn over, the beagle hops (a second tap skips the hop).
+- Still to build: the robot waves after missed days.
 - Animate only position, scale, rotation and opacity. (The dots are drawn on a canvas by the graphics chip.)
 - One looping animation at a time. Pause when hidden or off screen. Motion never blocks a tap.
 - **Calm mode** (a switch, and the phone's reduced-motion setting): simple fades only.
@@ -101,21 +105,26 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 | --- | --- |
 | `src/styles/tokens.css` | colours and fonts |
 | `src/motion/` | `timings.js` (all timings), Calm mode, the logo that flies into a chat |
-| `src/ai/router.js` | every question goes through here. Stage 3 changes this file to call our own server |
+| `src/ai/router.js` | every question goes through here, with its skill. Stage 3 changes this file to call our own server |
+| `src/ai/skills.js` | every skill: its words and two examples |
 | `src/ai/samples.js` | all sample words and sample answers |
 | `src/data/saving.js` | the only file that knows where things are saved. Supabase goes here in Stage 3 |
-| `src/data/store.js`, `files.js` | what the app remembers, and PDFs kept on the phone |
-| `src/home/` | Home, the Today panel, and the robot (`scene.js`, `painter.js`, `face.js`) |
-| `src/chat/` | one chat screen for all agents, plus the Study panels |
-| `src/roadmap/` | the 30-day plan rules (`plan.js`), where things sit (`path.js`), planets, rocket |
+| `src/data/store.js`, `convert.js`, `files.js` | what the app remembers, how old saved data is updated, and PDFs kept on the phone |
+| `src/home/` | Home, and the robot with its orbit (`scene.js`, `painter.js`, `face.js`) |
+| `src/agents/` | the general chat box under an agent's options |
+| `src/chat/` | one chat screen for all agents and skills, plus the Study panels |
+| `src/dots/` | draws a 3D scene as dots: `halftone.js` (drawing), `stage.js` (loop, fingers, Calm mode), `shapes.js` |
+| `src/roadmap/` | the list (`RoadmapList.jsx`, `space.js`), the path, the links, and the 30-day plan rules (`plan.js`) |
+| `src/drafts/` | the board (`board.js` moves the beagle, `world.js` is its shape), Skills, Chat history, Past work |
 | `src/ui/` | menu, panels, notes, screen changes |
-| `tools/make_icons.cjs` | makes the app icons |
+| `tools/make_icons.cjs`, `make_face.py` | make the app icons and the dots of the robot head |
 
 ## Commands
 
 - `npm run dev` to work on it, `npm run build` to build it.
-- `npm test` checks the plan rules.
+- `npm test` checks the plan rules, links, skills and old saved data.
 - `npm run build && npm run preview`, then `node tests/taps.cjs` taps through the whole app at four phone sizes. Run it before every save.
+  Name some parts to run only those, for example `node tests/taps.cjs drafts 360x640`. Two halves can run at the same time.
 - `npm run build:page` makes a version for the private Claude page (it cannot be installed as an app).
 
 ## Where it runs
@@ -127,7 +136,8 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 
 ## Things to remember
 
-- Saved data is under `chela.v1`. Keep old saved data working when you change its shape.
+- Saved data is under `chela.v1`, now version 2. Keep old saved data working when you change its shape (`convert.js`).
+- Only `http` and `https` links are kept (`cleanLink` in `plan.js`), and they open with `rel="noopener noreferrer"`.
 - Put braces around `scrollTo` inside a React effect. New Chrome returns a value that React mistakes for a clean-up step.
 - Real words the user types (subject, units, PYQs) are used as they are. Never add topics to them.
 - The app link is public but not listed anywhere. No personal data is in the code. Login comes in Stage 3.

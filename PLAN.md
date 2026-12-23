@@ -2,7 +2,7 @@
 
 Last updated: 23 December 2026
 
-**Now:** you tried the first app and asked for a new look. Samples are ready. **You pick one beagle, one Drafts board and one Roadmaps page.**
+**Now:** the new look is built. **You try it on the private page "Chela preview" and tell me what to change.**
 
 ## What changed from the first plan
 
@@ -12,7 +12,10 @@ Last updated: 23 December 2026
 | Drawn robot | Clean robot head made of neat rows of dots |
 | Six badges on Home | Tap the robot and six agents open in a 3D orbit. Tap an agent and its small dots open |
 | Flat logos | 3D logos you can spin with your finger |
-| Separate page for motions | The motions are inside the preview, behind the small icon at the top right of Home |
+| Separate page for motions | The motions are inside the app. Calm mode is behind the small icon at the top right of Home |
+| Today panel and "Ask anything" on Home | Home is only the robot. The day's task is inside each roadmap |
+| One roadmap | As many roadmaps as you like |
+| Skills in the menu | Drafts: skills, chat history and past work |
 
 These stayed the same: one small task, Easy or Free day, three menu buttons, and nothing invented.
 
@@ -41,14 +44,14 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 
 - [x] Look at the two websites you sent, for ideas only
 - [x] Moving samples: 3 beagles, 2 Drafts boards, 2 Roadmaps pages (picture in `design/look2/choices.png`)
-- [ ] **Stop. You pick one of each**
-- [ ] Home: only a bigger robot and the bottom menu. The day's task moves into the roadmap
-- [ ] Agents: small options on top, general chat below. Tapping an option opens a chat with that skill
-- [ ] Roadmaps: a page with all your roadmaps. Tapping one opens the spaceship path
-- [ ] A blog logo and a video logo on each day. You add the links
-- [ ] Drafts in place of Skills: skills, chat history and past work, on a chessboard with a dotted beagle that hops
-- [ ] 3D movement in every part. In chats, the words stay still
-- [ ] Full check, then update your preview page
+- [x] You said "use your favourites": clean dots, floating blocks, one roadmap at a time
+- [x] Home: only a bigger robot and the bottom menu. The day's task moves into the roadmap
+- [x] Agents: small options on top, general chat below. Tapping an option opens a chat with that skill
+- [x] Roadmaps: a page with all your roadmaps. Tapping one opens the spaceship path
+- [x] A blog logo and a video logo on each day. You add the links
+- [x] Drafts in place of Skills: skills, chat history and past work, on a chessboard with a dotted beagle that hops
+- [x] 3D movement in every part. In chats, the words stay still
+- [x] Full check, then update your preview page
 - [ ] **Stop. You try it**
 
 ## Stage 2B: everything else
