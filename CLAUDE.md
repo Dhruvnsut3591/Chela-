@@ -9,8 +9,8 @@ Dhruv does not code. **Use very simple words. Ask before moving ahead. Give one 
 
 The full step list is in `PLAN.md`. Tick things off there as they are finished.
 
-- [x] Stage 1: design made (`design/`). **Waiting for the word "approved".**
-- [ ] Stage 2A: Home, Study chat, Roadmap, bottom menu. Stop and let Dhruv try it.
+- [x] Stage 1: design, in `design/`. Approved and saved to `main`.
+- [ ] Stage 2A (in progress): Home, Study chat, Roadmap, bottom menu. Stop and let Dhruv try it.
 - [ ] Stage 2B: everything else.
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 

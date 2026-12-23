@@ -2,7 +2,7 @@
 
 Last updated: 23 December 2026
 
-**Now:** Stage 1 (design) is ready. It is waiting for you to say **"approved"**.
+**Now:** Stage 1 (design) is approved. Building Stage 2A, the first working app.
 
 ## What changed from the first plan
 
@@ -16,16 +16,16 @@ Last updated: 23 December 2026
 
 These stayed the same: one small task, Easy or Free day, three menu buttons, and nothing invented.
 
-## Stage 1: design (ready for you to check)
+## Stage 1: design (approved)
 
 - [x] Home, Study chat and Roadmap, in dark and light
 - [x] Three motions to try: app opening, finishing a task, opening an agent
 - [x] Full or Calm motion, and Light or Dark look
 - [x] Six pictures in `design/screenshots/`
 - [x] Rules for later sessions in `CLAUDE.md`
-- [ ] You try it on your phone
-- [ ] You say "approved", or tell me what to change
-- [ ] After "approved", I save it to the main branch
+- [x] You looked at the design
+- [x] You said "approved"
+- [x] Saved to the main branch
 
 ## Stage 2A: the first working app
 
