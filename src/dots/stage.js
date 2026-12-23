@@ -10,7 +10,7 @@ export const ease = (now, goal, dt, speed) => now + (goal - now) * (1 - Math.exp
 
 let rough = 1 // grows on a slow phone: bigger dots, and fewer of them
 
-// draw({ now, dt, w, h, night, held }) gives back { cell, values, busy }.
+// draw({ now, dt, w, h, colours, held }) gives back { cell, values, busy, sheet, roughest }.
 // onDrag({ dx, dy, x, w, vx, vy }), onDrop(speeds) and onTap({ x, y, w, h }) are in pixels.
 export function makeStage(scene, { draw, onHold, onDrag, onDrop, onTap }) {
   const canvas = document.createElement('canvas')
@@ -26,6 +26,7 @@ export function makeStage(scene, { draw, onHold, onDrag, onDrop, onTap }) {
   let seen = true
   let colours = null
   let finger = null
+  let tapped = null
   let raf = 0
   let last = 0
   let show = 0
@@ -50,12 +51,18 @@ export function makeStage(scene, { draw, onHold, onDrag, onDrop, onTap }) {
     const [w, h] = [host.clientWidth, host.clientHeight]
     if (!w || !h) return
     const dt = clamp(ms / 1000, 0, 0.05)
-    const { cell, values, busy } = draw({ now, dt, w, h, night: colours.dark, held: Boolean(finger) })
+    const {
+      cell,
+      values,
+      busy,
+      sheet,
+      roughest = 2,
+    } = draw({ now, dt, w, h, colours, held: Boolean(finger) })
     let drawn = true
     if (art) {
       show = calm.on ? 1 : Math.min(1, show + dt * 5)
       values.uNight = colours.dark ? 1 : 0
-      drawn = art.draw({ w, h, cell: cell * rough, ...colours, show, values })
+      drawn = art.draw({ w, h, cell: cell * Math.min(rough, roughest), ...colours, show, values, sheet })
       if (!drawn) show = 0
     }
     if (!calm.on || busy || (!drawn && art.waiting)) raf = requestAnimationFrame(frame)
@@ -74,6 +81,7 @@ export function makeStage(scene, { draw, onHold, onDrag, onDrop, onTap }) {
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary) return
     canvas.setPointerCapture(e.pointerId)
+    tapped = null
     finger = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, vx: 0, vy: 0 }
     onHold?.()
     wake()
@@ -101,11 +109,18 @@ export function makeStage(scene, { draw, onHold, onDrag, onDrop, onTap }) {
     if (f.moved) {
       const stopped = e.timeStamp - f.t > 90
       onDrop({ vx: stopped ? 0 : f.vx, vy: stopped ? 0 : f.vy })
-    } else if (e.type === 'pointerup') onTap(place(e))
+    } else if (e.type === 'pointerup') tapped = place(e)
     wake()
+  }
+  // Only when the tap is completely over, so the rest of it cannot touch what it opens.
+  canvas.onclick = () => {
+    if (tapped) onTap(tapped)
+    tapped = null
   }
 
   return {
+    canvas,
+    flat: !art, // this phone cannot draw 3D
     wake,
     mount(place) {
       host = place

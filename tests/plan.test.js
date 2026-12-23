@@ -3,8 +3,9 @@ import { test } from 'node:test'
 import { sampleAnswer, stepsFor } from '../src/ai/samples.js'
 import { editSkill, SKILLS, skillFor, skillText } from '../src/ai/skills.js'
 import { convert } from '../src/data/convert.js'
+import { letterFor, logoFor, logoForGoal, LOGOS } from '../src/roadmap/logos.js'
 import { layOut } from '../src/roadmap/path.js'
-import { cleanLink, doneCount, freeShape, makePlan, nextDay, tick, todayIndex } from '../src/roadmap/plan.js'
+import { cleanLink, doneCount, makePlan, nextDay, tick, todayIndex } from '../src/roadmap/plan.js'
 
 test('a plan has 30 days, and only GENAI gets sample topic names', () => {
   for (const goal of ['GENAI', 'gen ai', ' Generative AI '])
@@ -101,10 +102,53 @@ test('only real web links are kept', () => {
     assert.equal(cleanLink(bad), null, bad)
 })
 
-test('each new roadmap gets a shape of its own while there are any left', () => {
-  assert.equal(freeShape([{ shape: 0 }, { shape: 2 }]), 1)
-  assert.equal(freeShape([]), 0)
-  assert.ok(freeShape([0, 1, 2, 3, 4].map((shape) => ({ shape }))) < 5)
+test('a goal gets the logo that fits its words', () => {
+  for (const [goal, id] of [
+    ['GENAI', 'chip'],
+    ['AI course', 'chip'],
+    ['Learn machine learning', 'chip'],
+    ['Control systems', 'gear'],
+    ['Instrumentation & Control', 'gauge'],
+    ['thermodynamics', 'flame'],
+    ['Fluid mechanics', 'drop'],
+    ['Quantum physics', 'atom'],
+    ['Learn Python in 30 days', 'code'],
+    ['Video editing', 'play'],
+    ['Semester exam', 'book'],
+    ['Biomedical instrumentation', 'heart'],
+  ])
+    assert.equal(logoForGoal(goal).id, id, goal)
+})
+
+test('only whole words count, and other goals get their first letter', () => {
+  for (const [goal, letter] of [
+    ['a chair', 'A'], // not AI
+    ['kathak', 'K'],
+    ['  "zebra"', 'Z'],
+    ['100 push ups', '1'],
+    ['गणित', 'ग'],
+    ['किताब', 'कि'], // the vowel sign stays with its letter
+  ])
+    assert.equal(logoForGoal(goal).letter, letter, goal)
+  assert.equal(logoForGoal('!!').id, 'star')
+  assert.equal(letterFor('').id, 'star')
+})
+
+test('a logo you choose wins, and older roadmaps without one still get theirs', () => {
+  assert.equal(logoFor({ goal: 'GENAI', logo: 'rocket' }).id, 'rocket')
+  assert.equal(logoFor({ goal: 'GENAI', logo: 'letter' }).letter, 'G')
+  assert.equal(logoFor({ goal: 'GENAI', logo: 'gone' }).id, 'chip')
+  assert.equal(logoFor({ goal: 'GENAI', shape: 2 }).id, 'chip')
+})
+
+test('every logo has its own name, and no word belongs to two logos', () => {
+  assert.equal(new Set(LOGOS.map((l) => l.id)).size, LOGOS.length)
+  const words = LOGOS.flatMap((l) => [l.words, l.weak].filter(Boolean).flatMap((w) => w.split('|')))
+  assert.deepEqual(
+    words.filter((w, i) => words.indexOf(w) !== i),
+    [],
+  )
+  for (const logo of LOGOS) assert.ok(logo.fill || (logo.line && logo.wide), logo.id)
 })
 
 test('things saved by the first version are not lost', () => {

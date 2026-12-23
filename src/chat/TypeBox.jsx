@@ -6,29 +6,30 @@ import { Icon } from '../ui/Icon.jsx'
 export function TypeBox({ name, hint, onSend }) {
   const text = useStore((s) => s.typing[name]) || ''
   const box = useRef(null)
-  function submit(e) {
-    e.preventDefault()
+  function send() {
     if (!text.trim()) return box.current.focus()
     setTyping(name, '')
     onSend(text)
   }
   return (
-    <form className="type" onSubmit={submit}>
+    <div className="type">
       <textarea
         ref={box}
         rows={1}
         value={text}
         onChange={(e) => setTyping(name, e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e)
+          if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+          e.preventDefault()
+          send()
         }}
         placeholder={hint}
         aria-label={hint}
         enterKeyHint="send"
       />
-      <button className="send" aria-label="Send">
+      <button className="send" aria-label="Send" onClick={send}>
         <Icon name="up" />
       </button>
-    </form>
+    </div>
   )
 }

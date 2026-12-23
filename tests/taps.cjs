@@ -20,7 +20,7 @@ const faults = (p, ignoreCovered = false) =>
     const root = document.querySelector('dialog[open]') || document.querySelector('.screen:not([hidden])')
     for (const e of root.querySelectorAll('button, a, input:not([type=file]), textarea, .pick')) {
       const r = e.getBoundingClientRect()
-      const row = e.closest('.deck, .names')?.getBoundingClientRect()
+      const row = e.closest('.deck')?.getBoundingClientRect()
       if (
         !r.width ||
         e.closest('[inert]') ||
@@ -33,11 +33,7 @@ const faults = (p, ignoreCovered = false) =>
       const tall = e.closest('.switch') ? e.closest('.switch').getBoundingClientRect().height : r.height
       if (tall < 47.5 || r.width < 47.5) out.push(`small: ${name} ${r.width | 0}x${r.height | 0}`)
       if (r.left < -1 || r.right > innerWidth + 1) out.push(`cut off: ${name}`)
-      if (
-        e.tagName === 'BUTTON' &&
-        !e.matches('.core, .day, .last, .names button') &&
-        e.scrollWidth > e.clientWidth + 1
-      )
+      if (e.tagName === 'BUTTON' && !e.matches('.core, .day, .last') && e.scrollWidth > e.clientWidth + 1)
         out.push(`text spills: ${name}`)
       if (ignoreCovered || r.bottom > innerHeight || r.top < 0) {
         if (!ignoreCovered) out.push(`off screen: ${name}`)
@@ -158,6 +154,17 @@ async function sizes(browser, width, height, colorScheme) {
     await go(p, id, id === 'roadmap-first' ? 1700 : 700) // the path draws itself the first time
     await look(id, id === 'roadmap-first')
   }
+  await go(p, 'roadmap', 1200)
+  await tapLogo(p, 'GENAI')
+  await look('roadmap panel')
+  await p.tap('text=Change logo')
+  await pause(p, 200)
+  await look('logos')
+  await p.reload()
+  await pause(p, 1200)
+  await tapLogo(p, 'New')
+  await look('new roadmap')
+  await go(p, 'drafts-work')
   await p.tap('.page-card')
   await pause(p, 300)
   await look('work sheet')
@@ -301,32 +308,80 @@ async function study(browser) {
   await p.context().close()
 }
 
+// The middle of a logo in the orbit. A finger touches the picture, not the name.
+const logoSpot = (p, name) =>
+  p.evaluate((name) => {
+    const all = [...document.querySelectorAll('.roadmaps .stage-box button')]
+    const r = all.find((e) => e.textContent === name).getBoundingClientRect()
+    return [r.x + r.width / 2, r.y + 24]
+  }, name)
+async function tapLogo(p, name) {
+  await p.touchscreen.tap(...(await logoSpot(p, name)))
+  await pause(p, 700)
+}
+const planNames = (p) => p.locator('.roadmaps .stage-box button').allTextContents()
+
 async function roadmaps(browser) {
   const p = await phone(browser)
   await p.tap('nav button:nth-child(2):visible')
-  await pause(p, 900)
-  check('all roadmaps come first', (await p.textContent('.details h2')) === 'GENAI')
-  await (
-    await drag(p, '.stage', -200)
-  )()
-  await pause(p, 700)
-  check('a swipe goes to the next one', (await p.textContent('.details h2')) === 'New roadmap')
-  await p.fill('.details input', 'Fluid mechanics')
+  await pause(p, 1200)
+  check('one roadmap and New', (await planNames(p)).join() === 'New,GENAI')
+  const extra = await p.locator('.roadmaps :is(p, h2, h3, input, .big, .task):visible').count()
+  check('only the picture before a tap', extra === 0 && !(await p.isVisible('text=Done')))
+
+  // Make a roadmap: the page stays, and the new one joins the orbit.
+  await tapLogo(p, 'New')
+  check('New asks for a goal', await p.isVisible('dialog input'))
+  check('nothing makes the page wider', (await p.evaluate(() => innerWidth)) === 360)
   await p.tap('text=Make roadmap')
-  await pause(p, 1300)
-  check('the new one opens', (await p.textContent('.roadmap h1')).startsWith('Fluid mechanics'))
-  check('no invented topics', (await p.textContent('.card h2')) === 'Topic 1')
-  await p.tap('.go >> text=Done')
-  await pause(p, 900)
-  check('done counts the day', /^1 of 30/.test(await p.textContent('.roadmap header p')))
-  await p.tap('[aria-label=Back]')
+  check('an empty goal makes nothing', (await p.isVisible('dialog')) && (await planNames(p)).length === 2)
+  await p.fill('dialog input', 'Fluid mechanics')
+  await p.tap('text=Make roadmap')
+  await pause(p, 1800)
+  check('you stay on the page', (await screen(p)) === 'roadmap' && !(await p.isVisible('dialog')))
+  check('the new one joined', (await planNames(p)).join() === 'New,GENAI,Fluid mechanics')
+  const seen = await p
+    .locator('.roadmaps .stage-box button')
+    .evaluateAll((l) => l.map((e) => e.style.opacity))
+  check('all names are visible', seen.length === 3 && seen.every((o) => o > 0.9), seen.join())
+
+  // A spin opens nothing.
+  const before = await logoSpot(p, 'GENAI')
+  const stop = await drag(p, '.roadmaps .stage-box', 110, 20)
+  await pause(p, 150)
+  const after = await logoSpot(p, 'GENAI')
+  await stop()
+  await pause(p, 1500)
+  check('the orbit spins with a finger', Math.hypot(before[0] - after[0], before[1] - after[1]) > 40)
+  check('spinning opens nothing', !(await p.isVisible('dialog')) && (await screen(p)) === 'roadmap')
+
+  // A tap on a logo.
+  await tapLogo(p, 'Fluid mechanics')
+  check('a tap opens its panel', (await p.textContent('dialog h2')) === 'Fluid mechanics')
+  check('no invented topics', (await p.textContent('dialog h3')) === 'Day 1: Topic 1')
+  await p.tap('dialog >> text="Done"')
+  await pause(p, 400)
+  check('done counts the day', /^1 of 30/.test(await p.textContent('.count')))
+  check('then nothing more is asked', !(await p.isVisible('dialog .task')))
+  await p.tap('text=Change logo')
+  check('Fluid mechanics has the drop', await p.isVisible('.logos [aria-label=Drop][aria-pressed=true]'))
+  const small = await faults(p)
+  check('the logos to choose are easy to tap', !small.length, small.join(' | '))
+  await p.tap('[aria-label=Rocket]')
+  await p.tap('text=Keep this logo')
+  await p.touchscreen.tap(180, 100)
   await pause(p, 600)
-  check('back shows the one you were on', (await p.textContent('.details h2')) === 'Fluid mechanics')
-  await p.tap('.names >> text=GENAI')
-  await pause(p, 500)
-  check('the other one kept its own days', /^0 of 30/.test(await p.textContent('.details .title span')))
+  check('a tap outside closes the panel', !(await p.isVisible('dialog')))
+  await p.reload()
+  await pause(p, 1500)
+  check('the logo stays after a refresh', (await saved(p)).plans[1].logo === 'rocket')
+
+  await tapLogo(p, 'GENAI')
+  check('the other one kept its own days', /^0 of 30/.test(await p.textContent('.count')))
   await p.tap('text=Open roadmap')
-  await pause(p, 900)
+  await pause(p, 1300)
+  check('its path opens', (await p.textContent('.roadmap h1')) === 'GENAI')
+  check('with its logo', (await p.locator('.roadmap header .logo-art').count()) === 5)
 
   const task = await p.textContent('.task')
   await p.tap('.switch >> text=Free')
@@ -361,12 +416,63 @@ async function roadmaps(browser) {
   await p.tap('.roadmap header >> text=Delete')
   await pause(p, 800)
   check('delete goes back to the list', (await screen(p)) === 'roadmap')
-  check('one is left', (await p.locator('.names button').count()) === 2)
+  check('one is left', (await planNames(p)).join() === 'New,Fluid mechanics')
   await p.tap('.toast >> text=Undo')
   await pause(p, 400)
-  check('undo brings it back', (await p.locator('.names button').count()) === 3)
+  check('undo brings it back', (await planNames(p)).join() === 'New,GENAI,Fluid mechanics')
   await go(p, 'roadmap-nothing')
   check('a roadmap that is gone goes to the list', await waitFor(p, 'roadmap'))
+  await p.context().close()
+}
+
+// A full orbit on the smallest phone.
+async function full(browser) {
+  const p = await phone(browser, { viewport: { width: 360, height: 640 } })
+  for (const n of [2, 4, 6, 7, 8, 9, 10, 11]) {
+    await p.evaluate((n) => {
+      const days = Array.from({ length: 30 }, (_, i) => ({
+        title: `Topic ${i + 1}`,
+        doneOn: null,
+        blog: '',
+        video: '',
+      }))
+      const parts = [1, 2, 3, 4, 5].map((i) => `Part ${i}`)
+      const goal = (i) => `${'QWERTYUIOPA'[i]} a goal with a very long name`
+      const plans = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, goal: goal(i), parts, days }))
+      localStorage.setItem('chela.v1', JSON.stringify({ version: 2, plans, planId: 'p0' }))
+      window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), { capture: true })
+    }, n)
+    await go(p, 'roadmap', 100)
+    await p.reload()
+    await pause(p, 2000)
+    const wrong = await p.evaluate((n) => {
+      const all = [...document.querySelectorAll('.roadmaps .stage-box span')]
+      const box = document.querySelector('.roadmaps .stage-box').getBoundingClientRect()
+      const at = all.map((e) => e.getBoundingClientRect())
+      const out = at.flatMap((a, i) => [
+        ...(a.left < 0 || a.right > innerWidth || a.bottom > box.bottom ? [`${i} is cut off`] : []),
+        ...at.flatMap((b, k) =>
+          k > i &&
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4
+            ? [`${i} touches ${k}`]
+            : [],
+        ),
+      ])
+      return all.length === n + 1 ? out : [`there are ${all.length}`]
+    }, n)
+    check(`${n} roadmaps fit`, !wrong.length, wrong.join(' | '))
+  }
+  const last = (await planNames(p)).at(-1)
+  await tapLogo(p, last)
+  check('every logo can be tapped', (await p.textContent('dialog h2')) === last)
+  await p.tap('text=Open roadmap')
+  await pause(p, 900)
+  await p.tap('[aria-label=Back]')
+  await pause(p, 900)
+  await tapLogo(p, 'New')
+  check('a full orbit says so', /full with 11/.test(await p.textContent('dialog')))
+  check('and takes no more', !(await p.isVisible('dialog input')))
   await p.context().close()
 }
 
@@ -500,7 +606,9 @@ async function days(browser) {
   await p.clock.runFor(1000)
   await p.evaluate(() => (location.hash = 'roadmap'))
   await p.clock.runFor(1000)
-  const next = await p.textContent('.details p')
+  await p.touchscreen.tap(...(await logoSpot(p, 'GENAI')))
+  await p.clock.runFor(800)
+  const next = await p.textContent('dialog h3')
   check('after midnight the next day shows', next === 'Day 3: Old 3', next)
   await p.context().close()
 }
@@ -528,9 +636,60 @@ async function quiet(browser) {
     })
     check(`calm: ${id} is still`, !moving, String(moving))
   }
+  await go(p, 'roadmap')
+  await p.locator('.stage-box button', { hasText: 'GENAI' }).dispatchEvent('click')
+  await pause(p, 300)
+  check('calm: a logo still opens', (await p.textContent('dialog h2')) === 'GENAI')
+  await p.keyboard.press('Escape')
   await go(p, 'drafts')
   await p.locator('.stage-box button', { hasText: 'Past work' }).dispatchEvent('click')
   check('calm: a piece still opens', await waitFor(p, 'drafts-work'))
+  await p.context().close()
+}
+
+// Inside another page that blocks real forms, like the private preview page. Everything must still send.
+async function framed(browser) {
+  const p = await phone(browser)
+  await p.route('**/host', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <body style="margin:0"><iframe src="/" sandbox="allow-scripts allow-same-origin"
+        style="border:0;display:block;width:100vw;height:100vh"></iframe>`,
+    }),
+  )
+  await p.evaluate(async () => {
+    for (const w of await navigator.serviceWorker.getRegistrations()) await w.unregister()
+  })
+  await p.goto(`${URL}host`)
+  await pause(p, 1900)
+  const f = p.frames()[1]
+  f.waitForTimeout = (ms) => p.waitForTimeout(ms)
+  await f.evaluate(() => (location.hash = 'agent-study'))
+  await pause(p, 700)
+  await f.fill('.agent-panel textarea', 'Hello')
+  await f.tap('.agent-panel .send')
+  await pause(p, 500)
+  check('locked page: a question is sent', (await f.textContent('.mine')) === 'Hello')
+  await go(f, 'roadmap', 1200)
+  for (const [goal, how] of [
+    ['Python', 'tap'],
+    ['Physics', 'Enter'],
+  ]) {
+    await p.touchscreen.tap(...(await logoSpot(f, 'New')))
+    await pause(p, 600)
+    await f.fill('dialog input', goal)
+    if (how === 'tap') await f.tap('text=Make roadmap')
+    else await f.press('dialog input', 'Enter')
+    await pause(p, 1500)
+  }
+  check('locked page: roadmaps are made', (await planNames(f)).join() === 'New,GENAI,Python,Physics')
+  await go(f, 'roadmap-first', 1000)
+  await f.tap('[aria-label="Add blog link"]')
+  await f.fill('.links-form input', 'example.com/notes')
+  await f.tap('text=Save links')
+  await pause(p, 300)
+  check('locked page: a link is saved', await f.isVisible('[aria-label="Open blog"]'))
   await p.context().close()
 }
 
@@ -544,6 +703,9 @@ async function offline(browser) {
   check('opens without internet', await p.isVisible('.home h1'))
   await go(p, 'drafts')
   check('the board works without internet', await p.isVisible('.stage'))
+  await go(p, 'roadmap', 1200)
+  await tapLogo(p, 'GENAI')
+  check('roadmaps work without internet', await p.isVisible('dialog >> text=Open roadmap'))
   await p.context().setOffline(false)
   // Damaged saved data must not stop the app.
   await p.evaluate(() => {
@@ -558,7 +720,7 @@ async function offline(browser) {
 }
 
 ;(async () => {
-  const jobs = [agents, study, roadmaps, drafts, days, quiet, offline].map((f) => [f.name, f])
+  const jobs = [agents, study, roadmaps, full, drafts, days, quiet, framed, offline].map((f) => [f.name, f])
   for (const [w, h, c] of [
     [360, 640, 'dark'],
     [360, 740, 'light'],

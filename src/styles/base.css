@@ -296,6 +296,10 @@ dialog {
 dialog::backdrop {
   background: #080a10b3;
 }
+/* What is behind this panel stays easy to see. */
+dialog.clear::backdrop {
+  background: none;
+}
 @keyframes rise {
   from {
     opacity: 0;

@@ -1,61 +1,58 @@
 import { SHAPES } from '../dots/shapes.js'
 
-// One dotted shape for each roadmap. While you swipe, one shape melts into the next.
-// 0 ringed planet, 1 crystal, 2 twisted loop, 3 blocks, 4 moon, 5 plus (a new roadmap).
-export const PLANETS = `${SHAPES}
-uniform mat3 mSpin; uniform float uFrom; uniform float uTo; uniform float uMix; uniform float uAt;
-uniform float uTime; uniform vec2 uSpot; uniform float uBig; uniform float uLow;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-float shape(vec3 p, float n) {
-  if (n < .5) { // ringed planet
-    float ring = length(vec2(max(abs(length(p.xz) - 1.32) - .17, 0.), p.y)) - .025;
-    return min(length(p) - .86, ring);
-  }
-  if (n < 1.5) { // cut crystal
-    vec3 q = abs(p); q.y *= .74; q.xz = rot(.4) * q.xz; q = abs(q);
-    return (q.x + q.y + q.z - 1.02) * .52;
-  }
-  if (n < 2.5) { // twisted loop
-    float a = atan(p.z, p.x); vec2 q = vec2(length(p.xz) - .92, p.y); q = rot(a * 1.5) * q; q = abs(q) - .19;
-    return (length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07) * .7;
-  }
-  if (n < 3.5) { // blocks
-    return min(box(mod(p + .74, .74) - .37, vec3(.24), .05), 9.) + max(0., max(abs(p.x), max(abs(p.y), abs(p.z))) - .74) * .9;
-  }
-  if (n < 4.5) { // moon with a small friend
-    float d = length(p) - .84;
-    d = max(d, .34 - length(p - vec3(.5, .45, .62))); d = max(d, .26 - length(p - vec3(-.62, -.1, .6)));
-    d = max(d, .3 - length(p - vec3(.2, -.68, .5))); d = max(d, .3 - length(p - vec3(-.3, .3, -.85))); d = max(d, .24 - length(p - vec3(.6, -.2, -.65)));
-    return min(d, length(p - vec3(1.12, .52, -.2)) - .15) * .85;
-  }
-  vec3 a = abs(p); // a plus, for a new roadmap
-  return min(max(a.x - .82, max(a.y, a.z) - .2), max(a.y - .82, max(a.x, a.z) - .2)) * .9;
+// The orbit of logos. Each logo is a flat picture (sheet.js) made thick, so it is a real 3D thing.
+// Everything is in pixels here. For each dot, only the logo under that dot is worked out.
+export const MOST = 15 // how many logos fit in one drawing
+export const LOGOS_3D = `${SHAPES}
+uniform vec4 uNodes4[${MOST}]; // where: x, y, half its width, and its tile in the sheet
+uniform vec3 uTurns3[${MOST}]; // turned sideways, nodded, and 1 when its front is teal
+uniform vec3 uMelt; // which logo is changing, into which tile, and how far it is
+uniform vec2 uScreen; uniform sampler2D uSheet;
+float tile, next, melt;
+float look(float n, vec2 q) { return texture2D(uSheet, (vec2(mod(n, 4.), floor(n / 4.)) + q) / 4.).r - .5; }
+float flat2(vec2 p) {
+  vec2 c = clamp(p, -.97, .97), q = vec2(c.x, -c.y) * .5 + .5;
+  float d = look(tile, q);
+  if (melt > 0.) d = mix(d, look(next, q), melt);
+  return d + length(p - c);
 }
-float map(vec3 p) { float a = shape(p, uFrom); return uMix < .001 ? a : mix(a, shape(p, uTo), smoothstep(0., 1., uMix)); }
+float map(vec3 p) {
+  float d = flat2(p.xy);
+  float thick = .16 + .05 * smoothstep(0., .1, -d); // a soft edge, like a pillow
+  vec2 w = vec2(d, abs(p.z) - thick);
+  return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - .012;
+}
+// Draws one logo for this dot: how big the dot is, and how teal. Nothing where the logo is not.
+vec2 logo(vec4 node, vec3 turn, vec2 at) {
+  tile = node.w;
+  vec2 v = (at - node.xy) / node.z * vec2(1., -1.);
+  float a = cos(turn.x), b = sin(turn.x), c = cos(turn.y), s = sin(turn.y);
+  mat3 m = mat3(a, 0., -b, -b * s, c, -a * s, b * c, s, a * c); // right, up and towards you
+  vec3 o = m * vec3(v, 1.5), dir = -m[2], sun = m * normalize(vec3(-.5, .6, .62));
+  float t = 0., d = 1.; bool found = false;
+  for (int i = 0; i < 40; i++) { d = map(o + dir * t); if (d < .006) { found = true; break; } t += d * .8; if (t > 3.) break; }
+  if (!found) return vec2(0.);
+  vec3 p = o + dir * t, n = vec3(0.);
+  for (int i = 0; i < 4; i++) { vec3 e = corner(i); n += e * map(p + e * .012); }
+  n = normalize(n);
+  float size = solid(.16 + .92 * max(0., dot(n, sun))), front = smoothstep(.45, .7, abs(n.z));
+  if (front > .5) size = max(size, uNight > .5 ? .5 : .55);
+  return vec2(size, max(1. - front, turn.z));
+}
 void main() {
-  vec2 uv = (gl_FragCoord.xy - uSize * .5) / uSize.x * 2.;
-  float size = 0., teal = 0.;
-  // drifting clouds of dots
-  vec2 c = uv * vec2(1.1, 2.4) + vec2(uTime * .02 + uAt * .8, 0.);
-  float cloud = noise(c * 2.) * .6 + noise(c * 4.3 + 7.) * .3 + noise(c * 9.) * .1;
-  float low = smoothstep(uSpot.y + .1, uSpot.y - uBig * .9, uv.y) * smoothstep(uLow + .02, uLow + .16, uv.y);
-  size = smoothstep(.47, .8, cloud) * low * .8;
-  vec2 v = (uv - uSpot) / uBig;
-  if (dot(v, v) < 3.2) {
-    vec3 o = mSpin * vec3(v, 3.), dir = mSpin * vec3(0., 0., -1.), sun = mSpin * normalize(vec3(-.55, .65, .6));
-    float t = 1., d = 1.; bool found = false;
-    for (int i = 0; i < 60; i++) { d = map(o + dir * t); if (d < .008) { found = true; break; } t += d * .9; if (t > 5.) break; }
-    if (found) {
-      vec3 p = o + dir * t, n = vec3(0.);
-      for (int i = 0; i < 4; i++) { vec3 e = corner(i); n += e * map(p + e * .006); }
-      n = normalize(n);
-      float lit = max(0., dot(n, sun)), rim = pow(1. - max(0., -dot(n, dir)), 3.);
-      float ringed = uFrom < .5 ? 1. - uMix : uTo < .5 ? uMix : 0., far = length(p);
-      float band = ringed > .5 ? (far > 1. ? 1. : step(.55, sin(p.y * 13.)) * step(far, .9)) : 0.;
-      if (uFrom > 4.5 && uMix < .5 || uTo > 4.5 && uMix > .5) band = 1.;
-      size = solid(.1 + .95 * lit + rim * .25); teal = max(band, step(lit, .22));
-    } else if (dot(v, v) < 1.9) size *= .4;
+  float px = uScreen.x / uSize.x;
+  vec2 at = vec2(gl_FragCoord.x * px, uScreen.y - gl_FragCoord.y * px);
+  // Two logos can pass over each other. The later one is in front, and the other shows around it.
+  vec4 one = vec4(0.), two = vec4(0.); vec3 turn1 = vec3(0.), turn2 = vec3(0.); float melt1 = 0., melt2 = 0.;
+  for (int i = 0; i < ${MOST}; i++) {
+    vec4 k = uNodes4[i]; vec2 d = at - k.xy;
+    if (k.z > 1. && dot(d, d) < k.z * k.z * 1.7) {
+      two = one; turn2 = turn1; melt2 = melt1;
+      one = k; turn1 = uTurns3[i]; melt1 = abs(uMelt.x - float(i)) < .1 ? uMelt.z : 0.;
+    }
   }
-  gl_FragColor = vec4(size, teal, 0., 1.);
+  vec2 dot2 = vec2(0.); next = uMelt.y;
+  if (one.z > 0.) { melt = melt1; dot2 = logo(one, turn1, at); }
+  if (dot2.x == 0. && two.z > 0.) { melt = melt2; dot2 = logo(two, turn2, at); }
+  gl_FragColor = vec4(dot2, 0., 1.);
 }`

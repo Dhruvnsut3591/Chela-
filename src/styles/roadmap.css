@@ -8,11 +8,6 @@
   border-bottom: 1px solid var(--dim);
 }
 .roadmap h1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.roadmap h1 span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -23,6 +18,7 @@
 .roadmap header p {
   font-size: 15px;
   line-height: 1.3;
+  white-space: nowrap;
 }
 .path {
   position: relative;
@@ -156,6 +152,9 @@
 .card p {
   font-size: 15px;
 }
+.card .tag {
+  margin-left: 4px;
+}
 .card h2 {
   font-size: 20px;
 }
@@ -259,73 +258,95 @@
   height: 100dvh;
   min-height: 460px;
 }
-.roadmaps header p,
 .board header p {
   font-size: 15px;
 }
-.details {
-  padding: 8px 20px 4px;
+/* Notes sit just above the menu here, so they never cover "New". */
+.roadmaps ~ .toast:not(.top) {
+  bottom: calc(68px + var(--bottom));
 }
-.details .title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+/* Names that move past the edge must not make the page wider. */
+.roadmaps .stage-box {
+  overflow: clip;
 }
-.details h2 {
+/* The name under each logo. Its button covers the logo too, and a finger touches the picture itself. */
+.roadmaps .stage-box button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 48px;
+  padding: 48px 0 0;
+  font: 600 17px/24px var(--title);
+  opacity: 0;
+  pointer-events: none;
+}
+.roadmaps .stage-box span {
+  display: block;
+  max-width: 164px;
+  padding: 0 5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.details .title span {
-  flex: none;
+.roadmaps .many button {
   font-size: 15px;
 }
-.details p,
-.details input {
-  margin: 4px 0 12px;
+.roadmaps .many span {
+  max-width: 144px;
 }
-.details p {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.roadmaps .most button {
+  font-size: 14px;
 }
-.names {
-  position: relative;
-  display: flex;
-  flex: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0 8px;
+.roadmaps .most span {
+  max-width: 106px;
 }
-.names button {
+.plan-panel {
+  display: grid;
+  gap: 10px;
+}
+.plan-panel .count {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: none;
-  height: 48px;
-  padding: 0 12px;
-  max-width: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: 10px;
 }
-.names button::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
+.plan-panel h3,
+.plan-panel .task {
+  margin: 0;
+}
+.new-goal {
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- The logos to choose from ---------- */
+.logo-art .fill {
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
+}
+.logo-art text {
+  font:
+    600 22px Geist,
+    sans-serif;
+}
+.logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+}
+.logos button {
+  height: 50px;
+  display: grid;
+  place-items: center;
+}
+.logos svg {
+  width: 28px;
+  height: 28px;
+}
+.logos [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--teal);
   border-radius: 50%;
-  border: 1.5px solid var(--ink);
 }
-.names [aria-pressed='true'] {
-  font-weight: 700;
-}
-.names [aria-pressed='true']::before {
-  background: var(--teal);
-  border-color: var(--teal);
-  transform: scale(1.3);
-}
+
 .roadmaps .dock,
 .board .dock {
   padding-top: 0;

@@ -2,15 +2,14 @@ import { GENAI_DAYS, GENAI_PARTS } from '../ai/samples.js'
 
 export const DAYS = 30
 export const PER_PLANET = 6
-export const SHAPES = 5 // how many dotted shapes a roadmap can have (see space.js)
+export const MOST_PLANS = 11 // more would make the logos and names in the orbit too small to tap
 
 // Until the real AI is connected, only GENAI has sample topic names. Other goals get plain numbers,
 // because Chela never makes up topics.
-export function makePlan(goal, shape = 0) {
+export function makePlan(goal) {
   const known = /^(gen|generative)\s*ai$/i.test(goal.trim())
   return {
     id: crypto.randomUUID(),
-    shape,
     goal: goal.trim(),
     parts: known ? GENAI_PARTS : GENAI_PARTS.map((_, i) => `Part ${i + 1}`),
     days: Array.from({ length: DAYS }, (_, i) => ({
@@ -20,13 +19,6 @@ export function makePlan(goal, shape = 0) {
       video: '',
     })),
   }
-}
-
-// The first shape that no other roadmap has.
-export const freeShape = (plans) => {
-  const taken = new Set(plans.map((p) => p.shape))
-  for (let i = 0; i < SHAPES; i++) if (!taken.has(i)) return i
-  return plans.length % SHAPES
 }
 
 export const doneCount = (plan) => plan.days.filter((d) => d.doneOn).length

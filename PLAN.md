@@ -14,7 +14,7 @@ Last updated: 23 December 2026
 | Flat logos | 3D logos you can spin with your finger |
 | Separate page for motions | The motions are inside the app. Calm mode is behind the small icon at the top right of Home |
 | Today panel and "Ask anything" on Home | Home is only the robot. The day's task is inside each roadmap |
-| One roadmap | As many roadmaps as you like |
+| One roadmap | Up to 11 roadmaps, joined in one 3D orbit. Each has its own logo |
 | Skills in the menu | Drafts: skills, chat history and past work |
 
 These stayed the same: one small task, Easy or Free day, three menu buttons, and nothing invented.
@@ -54,6 +54,16 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] Full check, then update your preview page
 - [x] You tried it and said "approve"
 - [x] Saved to the main branch
+
+## Stage 2A, third round: roadmaps in one connected orbit
+
+- [x] 24 of our own logos in 3D dots. Chela picks one from the words in your goal, or uses its first letter
+- [x] The Roadmap page shows only the animation: all roadmaps in one orbit, joined by a dotted line, nothing in the middle
+- [x] A new roadmap flies in and joins the others by itself. When you delete one, the gap closes
+- [x] Tap a logo for a small panel: today's task, Done, Change logo, Open roadmap
+- [x] Full check, then update your preview page
+- [ ] **You try it, and say yes or what to change**
+- [ ] Save to the main branch
 
 ## Stage 2B: everything else
 

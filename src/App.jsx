@@ -7,7 +7,7 @@ import { Toast } from './ui/Toast.jsx'
 import { Home } from './home/Home.jsx'
 import { Chat } from './chat/Chat.jsx'
 import { RoadmapList } from './roadmap/RoadmapList.jsx'
-import { getSpace } from './roadmap/space.js'
+import { getOrbit } from './roadmap/orbit.js'
 import { Roadmap } from './roadmap/Roadmap.jsx'
 import { Board } from './drafts/Board.jsx'
 import { getBoard } from './drafts/board.js'
@@ -40,7 +40,7 @@ export function App() {
 
   // Get the two big 3D scenes ready quietly, so they open at once later.
   useEffect(() => {
-    const timers = [setTimeout(getSpace, 2500), setTimeout(getBoard, 4000)]
+    const timers = [setTimeout(getOrbit, 2500), setTimeout(getBoard, 4000)]
     return () => timers.forEach(clearTimeout)
   }, [])
 

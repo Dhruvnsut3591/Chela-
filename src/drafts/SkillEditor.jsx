@@ -16,13 +16,7 @@ export function SkillEditor({ id, edits, onDone }) {
   }
 
   return (
-    <form
-      className="skill-editor"
-      onSubmit={(e) => {
-        e.preventDefault()
-        save(text, changed ? 'Skill saved.' : '')
-      }}
-    >
+    <div className="skill-editor">
       <textarea
         rows={7}
         value={text}
@@ -32,22 +26,20 @@ export function SkillEditor({ id, edits, onDone }) {
       />
       <div className={text.trim() !== first || changed ? 'pair' : ''}>
         {text.trim() !== first ? (
-          <button
-            type="button"
-            className="big plain"
-            onClick={() => save(first, 'The first version is back.')}
-          >
+          <button className="big plain" onClick={() => save(first, 'The first version is back.')}>
             First version
           </button>
         ) : (
           changed && (
-            <button type="button" className="big plain" onClick={onDone}>
+            <button className="big plain" onClick={onDone}>
               Cancel
             </button>
           )
         )}
-        <button className="big main wide">{changed ? 'Save' : 'Close'}</button>
+        <button className="big main wide" onClick={() => save(text, changed ? 'Skill saved.' : '')}>
+          {changed ? 'Save' : 'Close'}
+        </button>
       </div>
-    </form>
+    </div>
   )
 }

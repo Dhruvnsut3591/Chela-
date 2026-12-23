@@ -12,6 +12,8 @@ The full step list is in `PLAN.md`. Tick things off there as they are finished.
 - [x] Stage 1: design, in `design/`. Approved and saved to `main`.
 - [x] Stage 2A: the first working app with the new look. Approved and saved to `main` on 23 December 2026.
       Only the hosting on Render is left. It waits for Dhruv (see "Where it runs").
+- [ ] Roadmaps as one connected orbit (asked for and planned on 23 December 2026): built and tested on the branch.
+      **Waits for Dhruv's yes before it goes to `main`.**
 - [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 
@@ -40,19 +42,24 @@ Where this differs from other parts of this file, this part wins.
 - **Home:** only the robot, much bigger, and the bottom menu. No Today panel and no "Ask anything" box. A finger spins the robot.
 - **Agent:** its options in 3D on top and a general chat box below, on one screen. Tapping an option opens a chat that follows that skill.
   Four options do not open a chat: Planning's Roadmap and Today, Assistant's My skills and Ask anything.
-- **Roadmap tab:** all roadmaps, one big dotted shape at a time. Tapping one opens the spaceship path. The day's task, Easy or Free, and Done live there.
-  Each day has a small blog logo and video logo. Dhruv adds the links.
+- **Roadmap tab:** only the animation. Every roadmap is a 3D dotted logo that fits its topic, all joined by a dotted line in one orbit.
+  **Nothing sits in the middle.** A small name under each logo. "New" is one of the spots. No other text or buttons before a tap.
+  - Tap a logo: it comes forward, and a small panel shows today's task, Easy or Free, Done, Change logo and Open roadmap (the spaceship path).
+  - Tap New and type a goal: the plus turns into the matching logo, flies out and joins the others. The page updates by itself.
+  - No matching logo: the first letter of the goal in 3D dots. At most 11 roadmaps, so names stay easy to read and tap.
+- **The path:** each day has a small blog logo and video logo. Dhruv adds the links.
 - **Drafts** takes the place of Skills in the menu. Floating 3D blocks with a beagle, in dots, that hops to Skills, Chat history or Past work.
 - **3D movement in every part**, but the words in a chat stay still.
 - Before choosing any new look, show Dhruv a small preview and ask.
 - Ideas came from lio.studio (roadmaps) and www.dapan.es (chessboard). Our art is our own. Never copy theirs.
 
-Dhruv said "use your favourites", so: beagle A (clean dots), Drafts B (floating blocks), Roadmaps A (one at a time).
+Dhruv said "use your favourites", so: beagle A (clean dots), Drafts B (floating blocks).
 
 The big 3D scenes are true 3D, drawn as dots by the graphics chip (`src/dots/`). Things learned:
 
 - A fully solid panel over such a canvas can hide the wrong half of it (keep the panel at opacity .998, or beside the canvas).
 - On a slow phone the app uses bigger and fewer dots by itself. Without 3D support, the names still show and still open.
+- Things that move past the edge of the screen can make the whole page wider, and then buttons sit in the wrong place. Clip them.
 - Each scene is made once and kept, and gets ready quietly a few seconds after the app opens.
 
 ## Motion rules
@@ -62,7 +69,7 @@ The big 3D scenes are true 3D, drawn as dots by the graphics chip (`src/dots/`).
 - Opening an agent: 300 ms, its logo grows into the chat header and shrinks on the way back.
 - Button press 120 ms. Bottom menu 150 ms or less. No animation on typing or scrolling.
 - "Thinking...": the agent's own logo turns, and stops when the answer arrives. Shared work: a small capsule moves along a strip.
-- Built: the path draws itself the first time, the rocket flies to the next day, skill cards turn over, the beagle hops (a second tap skips the hop).
+- Built: a new roadmap flies into the orbit and its line draws itself, the path draws itself the first time, the rocket flies to the next day, skill cards turn over, the beagle hops (a second tap skips the hop).
 - Still to build: the robot waves after missed days.
 - Animate only position, scale, rotation and opacity. (The dots are drawn on a canvas by the graphics chip.)
 - One looping animation at a time. Pause when hidden or off screen. Motion never blocks a tap.
@@ -114,7 +121,7 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 | `src/agents/` | the general chat box under an agent's options |
 | `src/chat/` | one chat screen for all agents and skills, plus the Study panels |
 | `src/dots/` | draws a 3D scene as dots: `halftone.js` (drawing), `stage.js` (loop, fingers, Calm mode), `shapes.js` |
-| `src/roadmap/` | the list (`RoadmapList.jsx`, `space.js`), the path, the links, and the 30-day plan rules (`plan.js`) |
+| `src/roadmap/` | the orbit of all roadmaps (`RoadmapList.jsx`, `orbit.js` moves it, `shapes.js` and `sheet.js` make the logos 3D), `logos.js` (all logos and the words that pick them), the two panels, the path, the links, and the 30-day plan rules (`plan.js`) |
 | `src/drafts/` | the board (`board.js` moves the beagle, `world.js` is its shape), Skills, Chat history, Past work |
 | `src/ui/` | menu, panels, notes, screen changes |
 | `tools/make_icons.cjs`, `make_face.py` | make the app icons and the dots of the robot head |
@@ -138,6 +145,7 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 
 - Saved data is under `chela.v1`, now version 2. Keep old saved data working when you change its shape (`convert.js`).
 - Only `http` and `https` links are kept (`cleanLink` in `plan.js`), and they open with `rel="noopener noreferrer"`.
+- Do not use the browser's own `<form>`: a locked page (like the private preview) blocks it, and the button then does nothing. Use `src/ui/Form.jsx`.
 - Put braces around `scrollTo` inside a React effect. New Chrome returns a value that React mistakes for a clean-up step.
 - Real words the user types (subject, units, PYQs) are used as they are. Never add topics to them.
 - The app link is public but not listed anywhere. No personal data is in the code. Login comes in Stage 3.

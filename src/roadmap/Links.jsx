@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Form } from '../ui/Form.jsx'
 import { Sheet } from '../ui/Sheet.jsx'
 import { cleanLink } from './plan.js'
 import { setLinks } from './save.js'
@@ -50,8 +51,7 @@ export function LinkSheet({ planId, index, day, onClose }) {
   const [text, setText] = useState({ blog: day.blog, video: day.video })
   const [wrong, setWrong] = useState([])
 
-  function save(e) {
-    e.preventDefault()
+  function save() {
     const links = { blog: cleanLink(text.blog), video: cleanLink(text.video) }
     const bad = Object.keys(links).filter((kind) => links[kind] === null)
     setWrong(bad)
@@ -62,7 +62,7 @@ export function LinkSheet({ planId, index, day, onClose }) {
 
   return (
     <Sheet title={`Links for day ${index + 1}`} onClose={onClose}>
-      <form className="links-form" onSubmit={save} noValidate>
+      <Form className="links-form" onSend={save}>
         {Object.keys(NAMES).map((kind) => (
           <label key={kind}>
             {NAMES[kind]} link
@@ -83,8 +83,10 @@ export function LinkSheet({ planId, index, day, onClose }) {
           </label>
         ))}
         <p className="note">Paste links you have checked. To remove one, empty its box.</p>
-        <button className="big main wide">Save links</button>
-      </form>
+        <button className="big main wide" onClick={save}>
+          Save links
+        </button>
+      </Form>
     </Sheet>
   )
 }

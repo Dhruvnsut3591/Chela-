@@ -5,7 +5,7 @@ export function convert(saved, now = Date.now()) {
   if (saved.version >= 2) return saved
   const { plan, chats, drafts, studyTool, ...rest } = saved
   const next = { ...rest, version: 2 }
-  if (plan?.days) next.plans = [{ id: 'first', shape: 0, ...plan, days: days(plan.days) }]
+  if (plan?.days) next.plans = [{ id: 'first', ...plan, days: days(plan.days) }]
 
   // One chat for each agent became a list of chats.
   if (chats && !Array.isArray(chats))

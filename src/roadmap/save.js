@@ -1,6 +1,6 @@
 // Changes to your roadmaps, in one place.
 import { getState, setState } from '../data/store.js'
-import { changeDay, freeShape, makePlan } from './plan.js'
+import { changeDay, makePlan } from './plan.js'
 
 // A day was just finished, so the robot on Home may be happy about it.
 export const cheer = { due: false }
@@ -8,13 +8,14 @@ export const cheer = { due: false }
 const changePlan = (id, edit) => setState((s) => ({ plans: s.plans.map((p) => (p.id === id ? edit(p) : p)) }))
 
 export function addPlan(goal) {
-  const plan = makePlan(goal, freeShape(getState().plans))
+  const plan = makePlan(goal)
   setState((s) => ({ plans: [...s.plans, plan], planId: plan.id }))
   return plan.id
 }
 
 export const openPlan = (id) => getState().planId !== id && setState({ planId: id })
 export const markDrawn = (id) => changePlan(id, (p) => ({ ...p, drawn: true }))
+export const setLogo = (id, logo) => changePlan(id, (p) => ({ ...p, logo }))
 export const setLinks = (id, day, links) => changePlan(id, (p) => changeDay(p, day, links))
 
 export function setDone(id, day, doneOn) {

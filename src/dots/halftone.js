@@ -5,10 +5,12 @@ const DOTS = `
 precision highp float;
 uniform sampler2D t; uniform vec2 grid; uniform float cell; uniform vec3 ink; uniform vec3 teal; uniform float show;
 void main() {
-  vec2 id = floor(gl_FragCoord.xy / cell), p = (fract(gl_FragCoord.xy / cell) - .5) * cell;
+  vec2 at = gl_FragCoord.xy / cell, id = floor(at);
   vec4 v = texture2D(t, (id + .5) / grid);
-  float r = .56 * sqrt(v.r) * step(.02, v.r);
-  float o = clamp(r * cell - length(p) + .5, 0., 1.) * step(.001, r) * show;
+  if (v.r < .02) { gl_FragColor = vec4(0.); return; } // empty space costs nothing
+  vec2 p = (at - id - .5) * cell;
+  float r = .56 * sqrt(v.r);
+  float o = clamp(r * cell - length(p) + .5, 0., 1.) * show;
   gl_FragColor = vec4(mix(ink, teal, v.g) * o, o);
 }`
 
@@ -18,6 +20,8 @@ export function makeHalftone(canvas, scene) {
   const g = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false })
   if (!g) return null
   let world, dots, picture, target, later
+  let sheet = null // a picture the scene may look things up in
+  let sent = -1 // which version of it the chip already has
   let grid = [0, 0]
   let state = 'waiting' // waiting, ready or broken
 
@@ -42,6 +46,8 @@ export function makeHalftone(canvas, scene) {
   function prepare() {
     state = 'waiting'
     grid = [0, 0]
+    sheet = null
+    sent = -1
     later = g.getExtension('KHR_parallel_shader_compile')
     world = program(scene)
     dots = program(DOTS)
@@ -74,7 +80,24 @@ export function makeHalftone(canvas, scene) {
     if (typeof v === 'number') g.uniform1f(at, v)
     else if (name.startsWith('m')) g.uniformMatrix3fv(at, false, v)
     else if (/s3$/.test(name)) g.uniform3fv(at, v)
+    else if (/s4$/.test(name)) g.uniform4fv(at, v)
     else g[`uniform${v.length}fv`](at, v)
+  }
+
+  // newSheet is { size, data, version }: one number for every spot.
+  function sendSheet(newSheet) {
+    g.activeTexture(g.TEXTURE1)
+    if (sent !== newSheet.version) {
+      sent = newSheet.version
+      sheet ||= g.createTexture()
+      g.bindTexture(g.TEXTURE_2D, sheet)
+      const { size, data } = newSheet
+      g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, size, size, 0, g.LUMINANCE, g.UNSIGNED_BYTE, data)
+      for (const k of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, k, g.LINEAR)
+      for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE)
+    }
+    g.uniform1i(world.at('uSheet'), 1)
+    g.activeTexture(g.TEXTURE0)
   }
 
   return {
@@ -82,7 +105,7 @@ export function makeHalftone(canvas, scene) {
       return state === 'waiting' || state === 'lost'
     },
     // Gives back true once something was drawn. w and h are the size on the screen.
-    draw({ w, h, cell, ink, teal, show, values }) {
+    draw({ w, h, cell, ink, teal, show, values, sheet }) {
       if (!ready()) return false
       const q = Math.min(devicePixelRatio || 1, 2)
       const [W, H] = [Math.round(w * q), Math.round(h * q)]
@@ -108,6 +131,7 @@ export function makeHalftone(canvas, scene) {
       g.useProgram(world.p)
       g.uniform2f(world.at('uSize'), w / cell, h / cell)
       for (const name in values) send(name, values[name])
+      if (sheet) sendSheet(sheet)
       g.drawArrays(g.TRIANGLES, 0, 3)
       // Then the dots on the screen.
       g.bindFramebuffer(g.FRAMEBUFFER, null)

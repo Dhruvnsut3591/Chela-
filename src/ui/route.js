@@ -26,7 +26,8 @@ const listeners = new Set()
 
 // Where each screen was scrolled to, and where the moving logo was on the last screen.
 export const places = {}
-export const left = { screen: null, rect: null, logo: null }
+// from: where it was in a drawing, when it was not a real logo on the page.
+export const left = { screen: null, rect: null, logo: null, from: null }
 
 history.scrollRestoration = 'manual'
 addEventListener('hashchange', () => {

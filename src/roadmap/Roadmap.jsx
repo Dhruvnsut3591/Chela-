@@ -1,18 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { TASKS } from '../ai/samples.js'
 import { useToday } from '../data/day.js'
-import { setState, useStore } from '../data/store.js'
+import { useStore } from '../data/store.js'
 import { calm } from '../motion/calm.js'
-import { fade } from '../motion/fly.js'
+import { fade, flyIn } from '../motion/fly.js'
 import { MOTION } from '../motion/timings.js'
 import { Icon } from '../ui/Icon.jsx'
-import { goBack, places } from '../ui/route.js'
+import { goBack, left, places } from '../ui/route.js'
 import { say } from '../ui/say.js'
-import { Switch } from '../ui/Switch.jsx'
 import { DAYS, doneCount, nextDay, PER_PLANET, todayIndex } from './plan.js'
 import { layOut } from './path.js'
+import { DayTask } from './DayTask.jsx'
 import { LinkLogo, LinkSheet } from './Links.jsx'
 import { Planet } from './Planet.jsx'
+import { RoadmapLogo } from './RoadmapLogo.jsx'
 import { Rocket } from './Rocket.jsx'
 import { markDrawn, openPlan, removePlan, setDone } from './save.js'
 
@@ -70,7 +70,6 @@ function useTurn(path, world, spinners) {
 
 function Path({ plan }) {
   const today = useToday()
-  const dayType = useStore((s) => s.dayType)
   const index = todayIndex(plan, today)
   const [picked, setPicked] = useState(null)
   const [links, setLinks] = useState(false)
@@ -87,11 +86,12 @@ function Path({ plan }) {
   const next = nextDay(plan)
   const chosen = picked ?? (index < 0 ? DAYS - 1 : index)
   const day = plan.days[chosen]
-  // Every new day starts as an easy day.
-  const type = dayType.day === today ? dayType.type : 'easy'
 
   useLayoutEffect(() => {
     fade(screen.current)
+    // The logo comes from the orbit into its place next to the name.
+    flyIn(screen.current.querySelector('[data-fly]'), left.from)
+    left.from = null
     const measure = () => setWidth(path.current.clientWidth)
     measure()
     const sizes = new ResizeObserver(measure)
@@ -134,10 +134,9 @@ function Path({ plan }) {
         <button className="round" aria-label="Back" onClick={() => goBack('roadmap')}>
           <Icon name="back" size={26} />
         </button>
+        <RoadmapLogo plan={plan} />
         <div>
-          <h1>
-            <span>{plan.goal}</span> <span className="tag">Sample</span>
-          </h1>
+          <h1>{plan.goal}</h1>
           <p>
             {doneCount(plan)} of {DAYS} days done
           </p>
@@ -212,7 +211,7 @@ function Path({ plan }) {
           <div className="what">
             <p>
               Day {chosen + 1}
-              {day.doneOn ? ', done' : isToday ? ', today' : ''}
+              {day.doneOn ? ', done' : isToday ? ', today' : ''} <span className="tag">Sample</span>
             </p>
             <h2>{day.title}</h2>
           </div>
@@ -224,44 +223,28 @@ function Path({ plan }) {
             </button>
           )}
         </div>
-        {isToday && !day.doneOn && <p className="task">{TASKS[type].text}</p>}
-        <div className="go">
-          {isToday && !day.doneOn ? (
-            <>
-              <Switch
-                label="What kind of day is it?"
-                value={type}
-                onChange={(value) => setState({ dayType: { day: today, type: value } })}
-                options={[
-                  ['easy', 'Easy', `${TASKS.easy.minutes} min`],
-                  ['free', 'Free', `${TASKS.free.minutes} min`],
-                ]}
-              />
-              <button className="big main" onClick={() => mark(today)}>
-                Done
+        {isToday && !day.doneOn ? (
+          <DayTask today={today} onDone={() => mark(today)} />
+        ) : (
+          <div className="go">
+            {day.doneOn && (
+              <button className="big plain" onClick={() => mark(null)}>
+                Undo
               </button>
-            </>
-          ) : (
-            <>
-              {day.doneOn && (
-                <button className="big plain" onClick={() => mark(null)}>
-                  Undo
-                </button>
-              )}
-              {!isToday && index >= 0 && (
-                <button
-                  className="big plain"
-                  onClick={() => {
-                    setPicked(null)
-                    showDay(index, true)
-                  }}
-                >
-                  Go to today
-                </button>
-              )}
-            </>
-          )}
-        </div>
+            )}
+            {!isToday && index >= 0 && (
+              <button
+                className="big plain"
+                onClick={() => {
+                  setPicked(null)
+                  showDay(index, true)
+                }}
+              >
+                Go to today
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {links && <LinkSheet planId={plan.id} index={chosen} day={day} onClose={() => setLinks(false)} />}
