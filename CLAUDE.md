@@ -10,9 +10,9 @@ Dhruv does not code. **Use very simple words. Ask before moving ahead. Give one 
 The full step list is in `PLAN.md`. Tick things off there as they are finished.
 
 - [x] Stage 1: design, in `design/`. Approved and saved to `main`.
-- [ ] Stage 2A, second round: the new look is built and on the private page "Chela preview".
-      **Waiting for Dhruv to try it.** After "approved": save to `main`, then Stage 2B.
-- [ ] Stage 2B: everything else.
+- [x] Stage 2A: the first working app with the new look. Approved and saved to `main` on 23 December 2026.
+      Only the hosting on Render is left. It waits for Dhruv (see "Where it runs").
+- [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 
 Do not start a stage before its go-ahead. After each approved stage: save to `main` and say in simple words what changed.

@@ -2,7 +2,7 @@
 
 Last updated: 23 December 2026
 
-**Now:** the new look is built. **You try it on the private page "Chela preview" and tell me what to change.**
+**Now:** you approved the new look, and it is saved to the main branch. **Next is Stage 2B, when you say go.**
 
 ## What changed from the first plan
 
@@ -52,7 +52,8 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] Drafts in place of Skills: skills, chat history and past work, on a chessboard with a dotted beagle that hops
 - [x] 3D movement in every part. In chats, the words stay still
 - [x] Full check, then update your preview page
-- [ ] **Stop. You try it**
+- [x] You tried it and said "approve"
+- [x] Saved to the main branch
 
 ## Stage 2B: everything else
 

@@ -21,21 +21,22 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 
 | What | Status |
 | --- | --- |
-| Home with one task a day, Easy or Free day | DONE |
-| Six agents: Research, Study, Coding, Planning, Content, Assistant | Study and Assistant SAMPLE, other four NEXT |
+| One task a day, Easy or Free day | DONE (inside each roadmap. Home is only the robot) |
+| Six agents: Research, Study, Coding, Planning, Content, Assistant | SAMPLE, all six |
 | Router that sends each request to the right agent and best free model | LATER |
 | Backup model when a free limit is finished | LATER |
 | Agents share work, such as PDF > topics > revision plan | LATER |
 | Doubts solved in simple language | SAMPLE |
 | Teaching unit by unit from my syllabus or PDF | SAMPLE (I can add them, Chela cannot read them yet) |
 | PYQ analysis before exams | SAMPLE |
-| A goal becomes a 30-day roadmap | DONE (only GENAI has sample topics) |
-| Roadmap becomes a course: best video, tick box, practice, doubts | NEXT |
+| A goal becomes a 30-day roadmap, and I can have many | DONE (only GENAI has sample topics) |
+| Roadmap becomes a course: best video, tick box, practice, doubts | Tick box, blog link and video link DONE (I add the links). Practice and doubts NEXT |
 | Missed days: starts with revision, then a new plan, no guilt | NEXT |
-| Skills I can edit: explaining, scripts, animation style | NEXT |
-| Agents follow my skills | LATER |
-| Research, scripts and captions that continue from my older videos | NEXT as a screen, LATER with real AI |
-| Study the style of a YouTube video I paste, and write animation prompts | NEXT as a screen, LATER with real AI |
+| Skills I can edit: explaining, scripts, animation style | DONE |
+| Drafts: skills, chat history and past work, with a hopping beagle | DONE |
+| Agents follow my skills | Each option opens a chat with its skill. Real answers LATER |
+| Research, scripts and captions that continue from my older videos | SAMPLE, LATER with real AI |
+| Study the style of a YouTube video I paste, and write animation prompts | SAMPLE, LATER with real AI |
 | Installed on my phone, opens without internet | Ready, waiting to go online on Render |
 | Login, so only I can use it | LATER, before any real AI |
 | My data saved online, not only on one phone | LATER (Supabase) |
