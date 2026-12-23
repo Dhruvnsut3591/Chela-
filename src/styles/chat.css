@@ -1,0 +1,245 @@
+.chat header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  justify-content: flex-start;
+  gap: 10px;
+  padding: calc(8px + var(--top)) 16px 8px 8px;
+  border-bottom: 1px solid var(--dim);
+}
+.chat h1 {
+  font-size: 19px;
+}
+.who {
+  flex: 1;
+}
+.who p {
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px 16px 4px;
+}
+.kit .pill {
+  padding: 0;
+}
+.log {
+  flex: 1;
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.empty {
+  margin-top: auto;
+}
+.empty h2 {
+  margin-bottom: 6px;
+}
+.mine {
+  align-self: flex-end;
+  max-width: 84%;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 20px 20px 4px 20px;
+  padding: 10px 16px;
+  white-space: pre-wrap;
+}
+.answer p {
+  margin-bottom: 10px;
+}
+.answer dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 12px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--dim);
+}
+.answer dl div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding: 9px 0;
+  border-top: 1px solid var(--dim);
+}
+dt {
+  font: 600 16px/1.6 var(--title);
+}
+dd {
+  margin: 0;
+}
+.by {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.thinking .logo3 {
+  z-index: 0;
+}
+.thinking .logo3 b {
+  animation: turn 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes turn {
+  from {
+    transform: rotateX(10deg) rotateY(-24deg);
+  }
+  to {
+    transform: rotateX(10deg) rotateY(336deg);
+  }
+}
+
+/* ---------- Helpers passing work along ---------- */
+.strip {
+  display: flex;
+  gap: 7px;
+  font-size: 15px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.step + .step {
+  flex: 1 1 auto;
+}
+.step b {
+  display: flex;
+  align-items: center;
+}
+.step b::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 2px solid var(--teal);
+  animation: fill 1ms calc(var(--i) * 600ms + 50ms) both;
+}
+@keyframes fill {
+  from {
+    background: none;
+  }
+  to {
+    background: var(--teal);
+  }
+}
+.strip.done b::before {
+  background: var(--teal);
+  animation: none;
+}
+.step i {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  background: radial-gradient(circle, var(--teal) 1.1px, transparent 1.5px) left center / 7px 10px repeat-x;
+}
+.step u {
+  display: block;
+  width: 14px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--ink);
+  transform: translateX(-14px);
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.empty + .examples {
+  margin-bottom: auto;
+}
+.examples button {
+  min-height: 48px;
+  padding: 6px 18px;
+  border: 1.5px solid var(--teal);
+  border-radius: 24px;
+  text-align: left;
+  font-size: 16px;
+}
+.type {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: 1fr 52px;
+  align-items: end;
+  gap: 8px;
+  padding: 8px 16px calc(12px + var(--bottom));
+  border-top: 1px solid var(--dim);
+}
+.type textarea {
+  field-sizing: content;
+  min-height: 52px;
+  max-height: 140px;
+}
+.send {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--main);
+  color: var(--on);
+  display: grid;
+  place-items: center;
+  transition: transform var(--press);
+}
+.send svg {
+  stroke-width: 2.3;
+}
+.send:active {
+  transform: scale(0.92);
+}
+
+/* ---------- PDF list ---------- */
+.sheet .pick {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.pick:focus-within {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--dim);
+  overflow-wrap: anywhere;
+}
+.files small {
+  display: block;
+  font-size: 14px;
+}

@@ -1,0 +1,335 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: var(--bg);
+  overscroll-behavior-y: none;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.4 var(--text);
+  overflow-x: clip;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+h1 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 23px;
+  line-height: 1.18;
+}
+p {
+  margin: 0;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Screens ---------- */
+.app {
+  max-width: 430px;
+  margin: auto;
+}
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.screen[hidden] {
+  display: none;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(8px + var(--top)) 12px 0 20px;
+}
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--bg);
+  padding: 10px 0 var(--bottom);
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--dim);
+}
+nav button {
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 14px;
+}
+nav [aria-current] {
+  font-weight: 700;
+}
+nav [aria-current] svg {
+  stroke-width: 2.6;
+}
+.page {
+  flex: 1;
+  padding: 16px 20px;
+}
+.skills li {
+  padding: 16px 0;
+  border-top: 1px solid var(--dim);
+}
+.skills ul {
+  margin-top: 20px;
+}
+.skills h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+/* ---------- Buttons ---------- */
+.round {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.pill {
+  height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--dim);
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  flex: none;
+}
+.big {
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 28px;
+  font: 600 18px var(--title);
+  white-space: nowrap;
+  transition: transform var(--press);
+}
+.big:active {
+  transform: scale(0.96);
+}
+.big.main {
+  background: var(--main);
+  color: var(--on);
+}
+.big.plain {
+  border: 1.5px solid var(--ink);
+}
+.wide {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.switch {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  border: 1.5px solid var(--ink);
+  border-radius: 28px;
+  height: 56px;
+  padding: 3px;
+}
+.switch button {
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.switch [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.tag {
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0 9px;
+  font: 700 14px/22px var(--text);
+  letter-spacing: 0;
+  flex: none;
+}
+
+/* ---------- Typing boxes ---------- */
+input,
+textarea {
+  font: 16px/1.4 var(--text);
+  color: var(--ink);
+  background: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 26px;
+  width: 100%;
+}
+input {
+  height: 52px;
+  padding: 0 20px;
+}
+textarea {
+  display: block;
+  padding: 13px 20px;
+  resize: none;
+}
+::placeholder {
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+/* ---------- 3D logo ---------- */
+.logo3 {
+  display: block;
+  width: 44px;
+  height: 44px;
+  perspective: 160px;
+  flex: none;
+  position: relative;
+  z-index: 3;
+  transform-origin: 0 0;
+}
+.logo3 b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--teal);
+  border-radius: 50%;
+  background: var(--bg);
+  transform-style: preserve-3d;
+  transform: rotateX(10deg) rotateY(-24deg);
+}
+.logo3 svg {
+  grid-area: 1 / 1;
+  width: 54%;
+  height: 54%;
+  color: var(--teal);
+  stroke-width: 2.1;
+}
+.logo3 svg:last-child {
+  color: var(--ink);
+}
+.logo3.fly {
+  position: fixed;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* ---------- Panels and notes ---------- */
+dialog {
+  width: min(430px, 100%);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  border: 0;
+  border-top: 2px solid var(--teal);
+  border-radius: 24px 24px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0;
+  animation: rise 150ms ease-out;
+}
+dialog::backdrop {
+  background: #080a10b3;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+.sheet {
+  display: grid;
+  gap: 14px;
+  padding: 20px 20px calc(24px + var(--bottom));
+}
+.sheet h2:focus {
+  outline: none;
+}
+.sheet h3 {
+  font-size: 17px;
+  margin-bottom: -6px;
+}
+.sheet label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.note {
+  font-size: 15px;
+}
+.toast {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  bottom: calc(140px + var(--bottom));
+  width: min(390px, calc(100% - 40px));
+  transform: translateX(-50%);
+}
+.toast div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  animation: appear 150ms;
+}
+.toast button {
+  height: 48px;
+  padding: 0 6px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Calm mode: only the simple fades stay. */
+.calm *,
+.calm *::before {
+  animation: none !important;
+  transition: none !important;
+}

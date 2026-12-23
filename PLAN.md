@@ -2,7 +2,7 @@
 
 Last updated: 23 December 2026
 
-**Now:** Stage 1 (design) is approved. Building Stage 2A, the first working app.
+**Now:** Stage 2A, the first working app, is ready for you to try.
 
 ## What changed from the first plan
 
@@ -27,17 +27,18 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] You said "approved"
 - [x] Saved to the main branch
 
-## Stage 2A: the first working app
+## Stage 2A: the first working app (ready for you to check)
 
-- [ ] Choose a free place to host it. I show you the choices first
-- [ ] Home, Study chat, Roadmap and the bottom menu, with sample answers
-- [ ] Ticks, chats and settings stay after a refresh
+- [x] Choose a free place to host it. You chose Render
+- [x] Home, Study chat, Roadmap and the bottom menu, with sample answers
+- [x] A simple Assistant chat, because "Ask anything" needs it
+- [x] Ticks, chats and settings stay after a refresh
 - [ ] It installs on your phone with its own icon
 - [ ] **Stop. You try it**
 
 ## Stage 2B: everything else
 
-- [ ] The other five chats: Research, Coding, Planning, Content, Assistant
+- [ ] The other four chats: Research, Coding, Planning, Content
 - [ ] Topic page with a video, tick box, practice questions and doubts
 - [ ] Missed days, with a kind message and a new plan
 - [ ] Skills you can open and edit

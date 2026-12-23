@@ -73,19 +73,33 @@ The first idea was a retro matchbox look. Dhruv rejected it, and also rejected a
 4. **Topic page:** one best video, tick box, practice questions, a place for doubts.
 5. **Missed days.** 6. **Skills:** Simple explainer, Episode script, Stickman animation; open and edit. 7. **Settings:** look, motion, reminders, connections marked "Coming later".
 
-## The design files
+## The app files
 
-`design/index.html` opens in any browser, with nothing to install.
+React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 design stays in `design/`, as a reference only.
 
-| File | What it holds |
+| Place | What it holds |
 | --- | --- |
-| `tokens.css`, `style.css` | colours and fonts, then the layout |
-| `motion.js` | timings and Calm mode |
-| `art.js` | agent logos, 3D logo, planets, rocket |
-| `face.js`, `make_face.py` | the robot's dots, and the script that makes them |
-| `scene.js` | robot, 3D orbit, today's task |
-| `app.js` | screens, Study chat, Roadmap, motion panel |
-| `sample.js` | all sample words |
-| `screenshots/` | six pictures: three screens in light and dark |
+| `src/styles/tokens.css` | colours and fonts |
+| `src/motion/` | `timings.js` (all timings), Calm mode, the logo that flies into a chat |
+| `src/ai/router.js` | every question goes through here. Stage 3 changes this file to call our own server |
+| `src/ai/samples.js` | all sample words and sample answers |
+| `src/data/saving.js` | the only file that knows where things are saved. Supabase goes here in Stage 3 |
+| `src/data/store.js`, `files.js` | what the app remembers, and PDFs kept on the phone |
+| `src/home/` | Home, the Today panel, and the robot (`scene.js`, `painter.js`, `face.js`) |
+| `src/chat/` | one chat screen for all agents, plus the Study panels |
+| `src/roadmap/` | the 30-day plan rules (`plan.js`), where things sit (`path.js`), planets, rocket |
+| `src/ui/` | menu, panels, notes, screen changes |
+| `tools/make_icons.cjs` | makes the app icons |
 
-Not in the design yet: Skills, Settings, the topic page, the other five chats, and saving of chats and ticks.
+## Commands
+
+- `npm run dev` to work on it, `npm run build` to build it.
+- `npm test` checks the plan rules.
+- `npm run build && npm run preview`, then `node tests/taps.cjs` taps through the whole app at four phone sizes. Run it before every save.
+
+## Things to remember
+
+- Saved data is under `chela.v1`. Keep old saved data working when you change its shape.
+- Put braces around `scrollTo` inside a React effect. New Chrome returns a value that React mistakes for a clean-up step.
+- Real words the user types (subject, units, PYQs) are used as they are. Never add topics to them.
+- The app link is public but not listed anywhere. No personal data is in the code. Login comes in Stage 3.
