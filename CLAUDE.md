@@ -12,8 +12,8 @@ The full step list is in `PLAN.md`. Tick things off there as they are finished.
 - [x] Stage 1: design, in `design/`. Approved and saved to `main`.
 - [x] Stage 2A: the first working app with the new look. Approved and saved to `main` on 23 December 2026.
       Only the hosting on Render is left. It waits for Dhruv (see "Where it runs").
-- [ ] Roadmaps as one connected orbit (asked for and planned on 23 December 2026): built and tested on the branch.
-      **Waits for Dhruv's yes before it goes to `main`.**
+- [x] Roadmaps as one connected orbit, a whole prompt for each roadmap, and typing boxes that grow upwards.
+      Approved and saved to `main` on 23 December 2026.
 - [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 

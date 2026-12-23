@@ -65,8 +65,8 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] You liked it and asked for two changes:
   - [x] Every typing box gets taller, upwards, when a line is full. Nothing slides sideways
   - [x] "+ New" has a whole prompt box. Chela finds the short name in it, and you can change both later
-- [ ] **You try it, and say yes or what to change**
-- [ ] Save to the main branch
+- [x] **You said yes**
+- [x] Save to the main branch
 
 ## Stage 2B: everything else
 
