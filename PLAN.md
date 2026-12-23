@@ -74,8 +74,8 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] What you add shows as small rows, stays after a refresh, and is sent with your words
 - [x] Tap a sent photo or video to see it. Files that nothing uses any more are cleaned up by themselves
 - [x] Full check, then update your preview page
-- [ ] **You try it, and say yes or what to change**
-- [ ] Save to the main branch
+- [x] **You said yes**
+- [x] Save to the main branch
 
 ## Stage 2B: everything else
 
