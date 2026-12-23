@@ -33,7 +33,8 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] Home, Study chat, Roadmap and the bottom menu, with sample answers
 - [x] A simple Assistant chat, because "Ask anything" needs it
 - [x] Ticks, chats and settings stay after a refresh
-- [ ] It installs on your phone with its own icon
+- [x] App icon, and it opens without internet
+- [ ] You let Render read your code, then I put the app online and you install it
 - [ ] **Stop. You try it**
 
 ## Stage 2B: everything else

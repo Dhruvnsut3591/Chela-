@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     // Makes the app installable, and lets it open without internet.
     VitePWA({
+      disable: process.env.CLAUDE_PAGE === '1', // a private Claude page cannot be installed
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-180.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },

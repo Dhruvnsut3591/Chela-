@@ -326,7 +326,9 @@ async function offline(browser) {
   ])
     jobs.push([`${w}x${h}`, () => sizes(browser, w, h, c)])
   await Promise.all(
-    jobs.map(([name, run]) => run().catch((e) => check(name, false, e.message.replace(/\s+/g, ' ').slice(0, 400)))),
+    jobs.map(([name, run]) =>
+      run().catch((e) => check(name, false, e.message.replace(/\s+/g, ' ').slice(0, 400))),
+    ),
   )
   await browser.close()
   console.log(problems ? `${problems} problems` : 'Everything passed')

@@ -33,7 +33,10 @@ export function goTo(next) {
 export function goBack() {
   if (depth > 0) {
     depth--
+    const here = screen
     history.back()
+    // Inside another page, going back can be blocked. Then open Home directly.
+    setTimeout(() => screen === here && location.replace('#home'), 300)
   } else location.replace('#home')
 }
 

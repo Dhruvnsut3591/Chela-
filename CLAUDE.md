@@ -96,6 +96,14 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 - `npm run dev` to work on it, `npm run build` to build it.
 - `npm test` checks the plan rules.
 - `npm run build && npm run preview`, then `node tests/taps.cjs` taps through the whole app at four phone sizes. Run it before every save.
+- `npm run build:page` makes a version for the private Claude page (it cannot be installed as an app).
+
+## Where it runs
+
+- Host: Render, a free static site, chosen by Dhruv. Workspace "Dhruv's workspace", site name `chela-orbit`.
+  Build command `npm ci --include=dev && npm run build`, folder `dist`, branch `claude/jolly-galileo-fqfg7e`.
+  **Not created yet:** the code is private, so Dhruv must first let Render read this repository on GitHub.
+- Until then, Dhruv tries the app on the private Claude page "Chela preview".
 
 ## Things to remember
 
