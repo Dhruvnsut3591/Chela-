@@ -21,6 +21,8 @@ const faults = (p, ignoreCovered = false) =>
     for (const e of root.querySelectorAll('button, a, input:not([type=file]), textarea, .pick')) {
       const r = e.getBoundingClientRect()
       const row = e.closest('.deck')?.getBoundingClientRect()
+      const list = e.closest('.added')?.getBoundingClientRect()
+      if (list && (r.top + 24 > list.bottom || r.bottom - 24 < list.top)) continue // a scroll away
       if (
         !r.width ||
         e.closest('[inert]') ||
@@ -155,7 +157,39 @@ async function sizes(browser, width, height, colorScheme) {
     await go(p, id, id === 'roadmap-first' ? 1700 : 700) // the path draws itself the first time
     await look(id, id === 'roadmap-first')
   }
+  // The plus, its menu, and things added: on an agent's page, in a chat and in a roadmap prompt.
+  const some = [paper('a very long name for one small file about control systems.pdf'), paper('b.pdf')]
+  await go(p, 'agent-study', 900)
+  await p.tap('.agent-panel .plus')
+  await look('agent, plus menu')
+  await choose(p, '.agent-panel', 0, photo)
+  await choose(p, '.agent-panel', 1, some.slice(0, 1))
+  await p.fill('.agent-panel textarea', 'Read these and make a small plan.')
+  await pause(p, 300)
+  await look('agent, things added')
+  await p.tap('.agent-panel .send')
+  await pause(p, 2300)
+  await look('chat, things sent', true)
+  await p.tap('.type .plus')
+  await p.tap('.add-menu >> text=Link')
+  await look('chat, add a link', true)
+  await p.tap('.sent button')
+  await pause(p, 400)
+  await look('viewer')
   await go(p, 'roadmap', 1200)
+  await tapLogo(p, 'New')
+  await p.tap('dialog .plus')
+  await look('new roadmap, plus menu')
+  await choose(p, 'dialog', 1, some)
+  await look('new roadmap, things added')
+  await p.fill('dialog textarea', 'I want to learn robotics. Use my notes.')
+  await p.setViewportSize({ width, height: height - 290 })
+  await pause(p, 300)
+  await look('things added with the keyboard')
+  await p.fill('dialog textarea', '')
+  await p.setViewportSize({ width, height })
+  await p.reload()
+  await pause(p, 1200)
   await tapLogo(p, 'GENAI')
   await look('roadmap panel')
   await p.tap('text=Change logo')
@@ -164,6 +198,8 @@ async function sizes(browser, width, height, colorScheme) {
   await p.reload()
   await pause(p, 1200)
   await tapLogo(p, 'New')
+  await p.tap('[aria-label^=Remove] >> nth=0')
+  await p.tap('[aria-label^=Remove] >> nth=0')
   await look('new roadmap')
   await p.fill('dialog textarea', 'I want to learn GENAI from zero, one hour every day. '.repeat(20))
   await pause(p, 200)
@@ -314,6 +350,156 @@ async function study(browser) {
   await p.tap('[aria-label="Remove notes.pdf"]')
   await pause(p, 300)
   check('a PDF can be removed', !/notes\.pdf/.test(await p.textContent('dialog')))
+  await p.context().close()
+}
+
+// The plus in every box where you write a prompt.
+const photo = {
+  name: 'board.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+}
+const paper = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') })
+const added = (p) => p.locator('.added li:visible b').allTextContents()
+const choose = async (p, where, nth, files) => {
+  if (!(await p.isVisible(`${where} .add-menu`))) await p.tap(`${where} .plus`)
+  await p.setInputFiles(`${where} .add-menu input >> nth=${nth}`, files)
+  await pause(p, 500)
+}
+
+async function adding(browser) {
+  const p = await phone(browser)
+  await go(p, 'agent-study', 900)
+  const at = '.agent-panel'
+  await p.tap(`${at} .plus`)
+  const menu = (await p.locator('.add-menu > *').allTextContents()).join()
+  check('the plus shows three choices', menu === 'Photo or video,Document,Link', menu)
+  await p.tap(`${at} .plus`)
+  check('a second tap closes them', !(await p.isVisible('.add-menu')))
+  await choose(p, at, 0, photo)
+  await choose(p, at, 1, [paper('notes.pdf'), paper('old.pdf')])
+  check('files are added', (await added(p)).join() === 'board.png,notes.pdf,old.pdf')
+  check('the menu closes by itself', !(await p.isVisible('.add-menu')))
+  check('a photo shows a small picture', await p.isVisible('.added img'))
+  await p.tap('[aria-label="Remove old.pdf"]')
+  await p.tap(`${at} .plus`)
+  await p.tap('.add-menu >> text=Link')
+  await p.fill('.add-link input', 'not a link')
+  await p.tap('text="Add"')
+  check('a wrong link is refused', /does not look like a web link/.test(await p.textContent('.problem')))
+  await p.fill('.add-link input', 'www.youtube.com/watch?v=a')
+  await p.press('.add-link input', 'Enter')
+  const three = 'board.png,notes.pdf,youtube.com/watch?v=a'
+  check('a link is added, and one file is out', (await added(p)).join() === three, (await added(p)).join())
+  await p.fill(`${at} textarea`, 'Read these')
+  await pause(p, 500)
+  await p.reload()
+  await pause(p, 1500)
+  check('what you added stays after a refresh', (await added(p)).join() === three)
+
+  await p.tap(`${at} .send`)
+  await pause(p, 2400)
+  check('it is sent with your words', (await p.locator('.sent li').count()) === 3)
+  check('the box is empty again', (await added(p)).length === 0)
+  check('the answer is honest', /I kept the 3 things you added/.test(await p.textContent('.answer')))
+  const link = p.locator('.sent a')
+  check('a link opens safely', (await link.getAttribute('rel')) === 'noopener noreferrer')
+  await p.reload()
+  await pause(p, 1200)
+  await p.tap('.sent >> text=board.png')
+  await pause(p, 400)
+  const drawn = await p.locator('.viewer img').evaluate((e) => e.naturalWidth)
+  check('a tap shows the photo', drawn === 1)
+  await p.tap('dialog >> text=Close')
+  await p.tap('.sent >> text=notes.pdf')
+  await pause(p, 400)
+  const copy = await p
+    .locator('dialog a')
+    .evaluate(async (a) => [a.download, await (await fetch(a.href)).text()])
+  check('a document can be saved again, unchanged', copy.join() === 'notes.pdf,%PDF-1.4 test', copy.join())
+  await p.tap('dialog >> text=Close')
+
+  // Without words, and more than fit.
+  const twelve = Array.from({ length: 12 }, (_, i) => paper(`page-${i + 1}.pdf`))
+  await choose(p, '.chat', 1, twelve)
+  check('ten fit in one prompt', (await added(p)).length === 10)
+  check('and Chela says so', /can hold 10 things/.test(await p.textContent('.problem')))
+  await p.tap('.type .send')
+  await pause(p, 1900)
+  check('files can go without words', (await p.locator('.sent li').count()) === 13)
+  check('no empty message', (await p.locator('.mine').count()) === 1)
+
+  await p.tap('.chat header >> text=New')
+  await pause(p, 400)
+  await choose(p, '.chat', 1, paper('unit.pdf'))
+  await p.tap('.examples button >> nth=0')
+  await pause(p, 400)
+  check('an example takes your file with it', (await p.locator('.sent li').count()) === 1)
+  check('and it left the box', (await added(p)).length === 0)
+
+  // The agent's own page keeps room for its orbit.
+  await go(p, 'agent-study')
+  await choose(p, at, 1, paper('unit.pdf'))
+  check('the examples step aside', !(await p.locator(`${at} .examples button:visible`).count()))
+  await p.context().close()
+}
+
+// The plus in the prompt of a roadmap, and files that nothing uses any more.
+async function addingRoadmap(browser) {
+  const p = await phone(browser)
+  const files = () =>
+    p.evaluate(
+      () =>
+        new Promise((done) => {
+          const open = indexedDB.open('chela-files')
+          open.onsuccess = () => {
+            const all = open.result.transaction('added').objectStore('added').getAll()
+            all.onsuccess = () => (open.result.close(), done(all.result.map((f) => f.file?.name || f.id)))
+          }
+        }),
+    )
+  await go(p, 'roadmap', 1200)
+  await tapLogo(p, 'New')
+  await p.fill('dialog textarea', 'I want to learn robotics')
+  await choose(p, 'dialog', 1, [paper('syllabus.pdf'), paper('extra.pdf')])
+  check('files are in the prompt', (await added(p)).join() === 'syllabus.pdf,extra.pdf')
+  await p.tap('text=Make roadmap')
+  await pause(p, 1700)
+  await tapLogo(p, 'Robotics')
+  check('the roadmap has them', /2 added/.test(await p.textContent('.prompt-line')))
+  await p.tap('.prompt-line')
+  await p.tap('[aria-label="Remove extra.pdf"]')
+  await p.tap('dialog >> text="Save"')
+  check('one can be taken out later', /1 added/.test(await p.textContent('.prompt-line')))
+  await p.touchscreen.tap(180, 60)
+  await pause(p, 500)
+  await tapLogo(p, 'New')
+  check('the next one starts empty', (await added(p)).length === 0)
+  check('every file is kept for now', (await files()).sort().join() === 'extra.pdf,syllabus.pdf')
+  // Two days later.
+  await p.evaluate(
+    () =>
+      new Promise((done) => {
+        const open = indexedDB.open('chela-files')
+        open.onsuccess = () => {
+          const job = open.result.transaction('added', 'readwrite')
+          const box = job.objectStore('added')
+          box.getAll().onsuccess = (e) =>
+            e.target.result.forEach((f) => box.put({ ...f, at: f.at - 48 * 3600e3 }))
+          job.oncomplete = () => (open.result.close(), done())
+        }
+      }),
+  )
+  await p.reload()
+  await pause(p, 10500)
+  check(
+    'files that nothing uses are taken out',
+    (await files()).join() === 'syllabus.pdf',
+    (await files()).join(),
+  )
   await p.context().close()
 }
 
@@ -780,10 +966,20 @@ async function offline(browser) {
 }
 
 ;(async () => {
-  const jobs = [agents, study, roadmaps, full, drafts, days, quiet, framed, older, offline].map((f) => [
-    f.name,
-    f,
-  ])
+  const jobs = [
+    agents,
+    study,
+    adding,
+    addingRoadmap,
+    roadmaps,
+    full,
+    drafts,
+    days,
+    quiet,
+    framed,
+    older,
+    offline,
+  ].map((f) => [f.name, f])
   for (const [w, h, c] of [
     [360, 640, 'dark'],
     [360, 740, 'light'],

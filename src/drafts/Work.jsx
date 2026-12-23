@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SentItems } from '../add/Items.jsx'
 import { skillById } from '../ai/skills.js'
 import { Answer } from '../chat/Turn.jsx'
 import { takeOut } from '../chat/send.js'
@@ -65,6 +66,7 @@ export function Work() {
             You asked: {open.ask}
             {open.answer.sample && ' (sample answer)'}
           </p>
+          {open.items?.length > 0 && <SentItems items={open.items} />}
           <div className="answer">
             <Answer answer={open.answer} />
           </div>

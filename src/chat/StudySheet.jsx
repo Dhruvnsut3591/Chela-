@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sizeText } from '../add/items.js'
 import { addPdf, listPdfs, removePdf } from '../data/files.js'
 import { setState, useStore } from '../data/store.js'
 import { GrowBox } from '../ui/GrowBox.jsx'
@@ -53,8 +54,6 @@ function Syllabus() {
     </>
   )
 }
-
-const sizeText = (bytes) => (bytes < 1e6 ? `${Math.ceil(bytes / 1e3)} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
 
 function Pdfs() {
   const [files, setFiles] = useState([])

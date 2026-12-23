@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { SentItems } from '../add/Items.jsx'
 import { Logo3 } from '../art/Logo3.jsx'
 import { skillById } from '../ai/skills.js'
 import { calm } from '../motion/calm.js'
@@ -58,12 +59,13 @@ export function Answer({ answer }) {
 
 // One question and its answer. A fresh one rises in once, then stays still.
 export function Turn({ chat, turn, fresh }) {
-  const { ask, steps, status, answer } = turn
+  const { ask, items, steps, status, answer } = turn
   const { agent } = chat
   const rise = fresh ? ' rise' : ''
   return (
     <>
-      <p className={`mine${rise}`}>{ask}</p>
+      {items?.length > 0 && <SentItems items={items} />}
+      {ask && <p className={`mine${rise}`}>{ask}</p>}
       <div className={`answer${rise}`} key={status === 'done' ? 'done' : 'wait'}>
         {status === 'done' && (
           <div className="by">

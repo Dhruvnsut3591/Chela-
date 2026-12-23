@@ -1,3 +1,4 @@
+import { titleOf } from '../add/items.js'
 import { askAgent } from '../ai/router.js'
 import { stepsFor } from '../ai/samples.js'
 import { skillText } from '../ai/skills.js'
@@ -29,39 +30,42 @@ function context() {
 }
 
 // The answer is saved even if you leave the chat while it is thinking.
-async function answer(id, turnId, text) {
+async function answer(id, { id: turnId, ask: text, items = [] }) {
   const { agent, skill } = find(id)
   const follow = skill && { id: skill, text: skillText(skill, getState().skillEdits) }
   try {
-    const reply = await askAgent({ agent, skill: follow, text, context: context() })
+    const reply = await askAgent({ agent, skill: follow, text, items, context: context() })
     if (!find(id)?.turns.some((t) => t.id === turnId)) return // the chat was deleted meanwhile
     changeTurn(id, turnId, { status: 'done', answer: reply })
     // Work made with a skill is also kept in Drafts, Past work.
-    const work = { id: turnId, chatId: id, agent, skill, at: Date.now(), ask: text, answer: reply }
+    const ask = titleOf({ ask: text, items })
+    const work = { id: turnId, chatId: id, agent, skill, at: Date.now(), ask, items, answer: reply }
     if (skill) setState((s) => ({ works: [work, ...s.works.filter((w) => w.id !== turnId)] }))
   } catch {
     changeTurn(id, turnId, { status: 'failed' })
   }
 }
 
-export function send(id, text) {
+// items: what you added with the plus.
+export function send(id, text, items = []) {
   const ask = text.trim()
   const chat = find(id)
-  if (!ask || !chat) return
+  if ((!ask && !items.length) || !chat) return
   const turn = {
     id: crypto.randomUUID(),
     ask,
+    items,
     steps: stepsFor(chat.agent, chat.skill, ask),
     status: 'thinking',
     answer: null,
   }
   change(id, (c) => ({ at: Date.now(), turns: [...c.turns, turn] }))
-  answer(id, turn.id, ask)
+  answer(id, turn)
 }
 
 export function retry(id, turn) {
   changeTurn(id, turn.id, { status: 'thinking' })
-  answer(id, turn.id, turn.ask)
+  answer(id, turn)
 }
 
 // Takes something out of a saved list, and gives back a way to undo it.

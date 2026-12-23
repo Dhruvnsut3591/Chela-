@@ -50,6 +50,7 @@ export function RoadmapPanel({ plan, onOpen, onDone, onClose, onReady }) {
           {todo && <DayTask today={today} onDone={finish} />}
           <button className="prompt-line" onClick={() => setPart('prompt')}>
             <span>{plan.prompt || 'Add a prompt for this course'}</span>
+            {plan.items?.length > 0 && <b>{plan.items.length} added</b>}
             <Icon name="edit" size={20} />
           </button>
           <div className="pair">
@@ -69,6 +70,7 @@ export function RoadmapPanel({ plan, onOpen, onDone, onClose, onReady }) {
 // The same prompt box as for a new roadmap, with what you wrote before.
 function PromptChanger({ plan, onDone }) {
   const [prompt, change] = useState(plan.prompt || '')
+  const [items, changeItems] = useState(plan.items || [])
   const [name, setName] = useState(plan.goal)
   const box = useRef(null)
   useEffect(() => {
@@ -79,12 +81,14 @@ function PromptChanger({ plan, onDone }) {
     <PromptForm
       prompt={prompt}
       onPrompt={change}
+      items={items}
+      onItems={changeItems}
       name={name}
       onName={setName}
       boxRef={box}
       button="Save"
       onSend={() => {
-        setPrompt(plan.id, name.trim() || anyName(prompt) || plan.goal, prompt)
+        setPrompt(plan.id, name.trim() || anyName(prompt) || plan.goal, prompt, items)
         onDone()
       }}
     />

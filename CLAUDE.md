@@ -14,6 +14,8 @@ The full step list is in `PLAN.md`. Tick things off there as they are finished.
       Only the hosting on Render is left. It waits for Dhruv (see "Where it runs").
 - [x] Roadmaps as one connected orbit, a whole prompt for each roadmap, and typing boxes that grow upwards.
       Approved and saved to `main` on 23 December 2026.
+- [ ] A plus in every prompt box (photo or video, document, link): built and tested on the branch.
+      **Waits for Dhruv's yes before it goes to `main`.**
 - [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
 - [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
 
@@ -117,9 +119,10 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 | `src/ai/skills.js` | every skill: its words and two examples |
 | `src/ai/samples.js` | all sample words and sample answers |
 | `src/data/saving.js` | the only file that knows where things are saved. Supabase goes here in Stage 3 |
-| `src/data/store.js`, `convert.js`, `files.js` | what the app remembers, how old saved data is updated, and PDFs kept on the phone |
+| `src/data/store.js`, `convert.js`, `files.js` | what the app remembers, how old saved data is updated, and files kept on the phone |
 | `src/home/` | Home, and the robot with its orbit (`scene.js`, `painter.js`, `face.js`) |
 | `src/agents/` | the general chat box under an agent's options |
+| `src/add/` | the box for every prompt (`PromptBox.jsx`) with its plus, the rows of added things, and their rules (`items.js`) |
 | `src/chat/` | one chat screen for all agents and skills, plus the Study panels |
 | `src/dots/` | draws a 3D scene as dots: `halftone.js` (drawing), `stage.js` (loop, fingers, Calm mode), `shapes.js` |
 | `src/roadmap/` | the orbit of all roadmaps (`RoadmapList.jsx`, `orbit.js` moves it, `shapes.js` and `sheet.js` make the logos 3D), `logos.js` (all logos and the words that pick them), the two panels, the path, the links, and the 30-day plan rules (`plan.js`) |
@@ -146,6 +149,9 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 
 - Saved data is under `chela.v1`, now version 2. Keep old saved data working when you change its shape (`convert.js`).
 - Only `http` and `https` links are kept (`cleanLink` in `plan.js`), and they open with `rel="noopener noreferrer"`.
+- Every place where Dhruv writes a prompt uses `PromptBox`, so it always has the plus. Added things are `items` on a chat's turn, a work and a plan. The file itself is in IndexedDB under the same id.
+  At most 10 things in one prompt and 200 MB for one file (our own choice, check it against the free limits in Stage 3).
+- The private preview page cannot save or download files. The real app can.
 - Every box for longer text is a `GrowBox`: a full line goes to a new line and the box gets taller, upwards. Never let text slide sideways.
 - Do not use the browser's own `<form>`: a locked page (like the private preview) blocks it, and the button then does nothing. Use `src/ui/Form.jsx`.
 - Put braces around `scrollTo` inside a React effect. New Chrome returns a value that React mistakes for a clean-up step.

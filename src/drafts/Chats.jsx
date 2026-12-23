@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { titleOf } from '../add/items.js'
 import { Logo3 } from '../art/Logo3.jsx'
 import { skillById } from '../ai/skills.js'
 import { takeOut } from '../chat/send.js'
@@ -37,7 +38,7 @@ export function Chats() {
               <Tilt as="button" className="chat-row" most={9} onClick={() => goTo(`chat-${chat.id}`)}>
                 <Logo3 agent={chat.agent} />
                 <span>
-                  <b>{chat.turns[0].ask}</b>
+                  <b>{titleOf(chat.turns[0])}</b>
                   <small>
                     {chat.skill ? skillById(chat.skill)?.name : `General ${chat.agent.toLowerCase()}`},{' '}
                     {when(chat.at)}
@@ -46,7 +47,7 @@ export function Chats() {
               </Tilt>
               <button
                 className="round"
-                aria-label={`Delete chat: ${chat.turns[0].ask}`}
+                aria-label={`Delete chat: ${titleOf(chat.turns[0])}`}
                 onClick={() => say('Chat deleted.', { label: 'Undo', run: takeOut('chats', chat.id) })}
               >
                 <Icon name="close" />

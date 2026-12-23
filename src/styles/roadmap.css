@@ -334,9 +334,9 @@
   display: grid;
   gap: 12px;
 }
-.prompt-form textarea {
-  min-height: 118px;
-  max-height: min(42dvh, 340px);
+.prompt-form .compose textarea {
+  min-height: 94px;
+  max-height: min(38dvh, 320px);
 }
 /* The name looks like the title of the panel, and you can type in it. */
 .plan-name {
@@ -365,8 +365,9 @@
   .prompt-form .note {
     display: none;
   }
-  .prompt-form textarea {
-    min-height: 76px;
+  .prompt-form .compose textarea {
+    min-height: 48px;
+    max-height: 25dvh;
   }
 }
 

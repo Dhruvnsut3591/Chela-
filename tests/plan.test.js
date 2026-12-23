@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { addFiles, kindOf, linkItem, titleOf, usedIds } from '../src/add/items.js'
 import { test } from 'node:test'
 import { sampleAnswer, stepsFor } from '../src/ai/samples.js'
 import { editSkill, SKILLS, skillFor, skillText } from '../src/ai/skills.js'
@@ -153,6 +154,38 @@ test('a short name is found in a whole prompt', () => {
     assert.equal(nameFor(prompt), name, prompt)
   assert.equal(anyName('I want to be a better person'), 'I want to be')
   assert.ok(anyName('x'.repeat(4000)).length <= 40)
+})
+
+test('things added to a prompt', async () => {
+  assert.deepEqual(['image/png', 'video/mp4', 'audio/mpeg', 'application/pdf', ''].map(kindOf), [
+    'photo',
+    'video',
+    'sound',
+    'file',
+    'file',
+  ])
+  assert.equal(linkItem('https://www.youtube.com/watch?v=a').name, 'youtube.com/watch?v=a')
+  assert.equal(titleOf({ ask: 'Hi', items: [{ name: 'a.pdf' }] }), 'Hi')
+  assert.equal(titleOf({ ask: '', items: [{ name: 'a.pdf' }, { name: 'b.jpg' }] }), 'a.pdf, b.jpg')
+  assert.equal(titleOf({ ask: 'From an older Chela' }), 'From an older Chela')
+
+  let list = []
+  const problem = await addFiles([{ name: 'film.mp4', type: 'video/mp4', size: 201e6 }], 10, (change) => {
+    list = change(list)
+  })
+  assert.match(problem, /film\.mp4 is too big/)
+  assert.deepEqual(list, [])
+})
+
+test('a file is kept as long as anything uses it', () => {
+  const item = (id) => [{ id }]
+  const used = usedIds({
+    adding: { goal: item('a') },
+    chats: [{ turns: [{ items: item('b') }, {}] }], // {}: a question from an older Chela
+    works: [{ items: item('c') }, {}],
+    plans: [{ items: item('d') }, {}],
+  })
+  assert.deepEqual([...used], ['a', 'b', 'c', 'd'])
 })
 
 test('a roadmap keeps its whole prompt', () => {

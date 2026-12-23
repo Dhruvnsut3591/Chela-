@@ -33,6 +33,7 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 | Every roadmap has its own logo, and all are connected in one orbit | DONE |
 | Typing boxes grow upwards when a line is full | DONE |
 | A whole prompt for a custom course or roadmap | DONE. The prompt is kept. Real days made from it: LATER (needs the real AI) |
+| A plus in every prompt box, to add photos, videos, documents and links | BUILT, waits for my yes. Reading what I add: LATER (needs the real AI) |
 | A brand-new logo drawn for any topic | LATER (needs the real AI) |
 | Roadmap becomes a course: best video, tick box, practice, doubts | Tick box, blog link and video link DONE (I add the links). Practice and doubts NEXT |
 | Missed days: starts with revision, then a new plan, no guilt | NEXT |

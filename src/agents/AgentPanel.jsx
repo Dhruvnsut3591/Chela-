@@ -1,3 +1,4 @@
+import { titleOf } from '../add/items.js'
 import { GENERAL } from '../ai/samples.js'
 import { openChat, send } from '../chat/send.js'
 import { TypeBox } from '../chat/TypeBox.jsx'
@@ -11,9 +12,11 @@ export function AgentPanel({ agent }) {
   const last = useStore((s) => newest(s.chats.filter((c) => c.agent === agent && !c.skill && c.turns.length)))
   const { title, examples } = GENERAL[agent]
 
-  function start(text) {
+  const name = `agent-${agent.toLowerCase()}`
+
+  function start(text, items) {
     const id = openChat(agent)
-    send(id, text)
+    send(id, text, items)
     goTo(`chat-${id}`)
   }
 
@@ -26,7 +29,7 @@ export function AgentPanel({ agent }) {
       <div className="examples">
         {last && (
           <button className="last" onClick={() => goTo(`chat-${last.id}`)}>
-            Carry on: {last.turns[0].ask}
+            Carry on: {titleOf(last.turns[0])}
           </button>
         )}
         {examples.slice(0, last ? 1 : 2).map((text) => (
@@ -35,7 +38,7 @@ export function AgentPanel({ agent }) {
           </button>
         ))}
       </div>
-      <TypeBox name={`agent-${agent.toLowerCase()}`} hint={`Ask ${agent}`} onSend={start} />
+      <TypeBox name={name} hint={`Ask ${agent}`} onSend={start} />
     </div>
   )
 }

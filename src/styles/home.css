@@ -180,7 +180,10 @@
   padding-top: 2px;
 }
 /* Once you type, the box needs the space, and the examples have done their job. */
-.agent-panel:has(textarea:not(:placeholder-shown)) .examples {
+.agent-panel:has(.items, textarea:not(:placeholder-shown)) .examples {
+  display: none;
+}
+.agent-panel:has(.items) .about p {
   display: none;
 }
 /* On a shorter phone, the orbit needs the space more than the examples do. */

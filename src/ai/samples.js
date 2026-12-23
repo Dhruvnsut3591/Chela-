@@ -266,7 +266,17 @@ const BY_SKILL = {
   'pick-an-agent': () => AGENT_JOBS,
 }
 
-export function sampleAnswer({ agent, skill, text, context }) {
+export function sampleAnswer({ items = [], ...question }) {
+  const answer = wordsFor(question)
+  if (!items.length) return answer
+  const kept =
+    items.length === 1
+      ? 'I kept what you added. The real AI will read it in Stage 3.'
+      : `I kept the ${items.length} things you added. The real AI will read them in Stage 3.`
+  return { ...answer, after: answer.after ? `${answer.after} ${kept}` : kept }
+}
+
+function wordsFor({ agent, skill, text, context }) {
   if (skill) return BY_SKILL[skill](context)
   if (/today/i.test(text)) return today(context)
   if (/which agent/i.test(text)) return AGENT_JOBS

@@ -26,5 +26,14 @@ export function save(state) {
   }
 }
 
+// Some saved words were damaged once, and their copy may still need its files.
+export function hasBroken() {
+  try {
+    return localStorage.getItem(KEY + '.broken') !== null
+  } catch {
+    return true
+  }
+}
+
 // Another open tab saved something newer.
 export const onOutsideChange = (f) => addEventListener('storage', (e) => e.key === KEY && f())

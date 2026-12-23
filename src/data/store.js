@@ -15,6 +15,7 @@ const START = {
   works: [], // finished skill answers: { id, chatId, agent, skill, at, ask, answer }
   skillEdits: {}, // skill id: your own words
   typing: {}, // half-typed text by screen, so nothing is lost
+  adding: {}, // what you added to it with the plus: see src/add/items.js
   study: { subject: '', units: '', pyqs: '' },
 }
 
@@ -27,7 +28,11 @@ function wake(saved) {
     ...chat,
     turns: chat.turns.map((t) => (t.status === 'thinking' ? { ...t, status: 'failed' } : t)),
   }))
-  return { ...state, chats }
+  // A file that was still being saved is not there either.
+  const adding = Object.fromEntries(
+    Object.entries(state.adding).map(([name, items]) => [name, items.filter((i) => !i.saving)]),
+  )
+  return { ...state, chats, adding }
 }
 
 let state = wake(load())
@@ -58,6 +63,16 @@ const subscribe = (f) => {
 export const useStore = (pick) => useSyncExternalStore(subscribe, () => pick(state))
 
 export const setTyping = (name, text) => setState((s) => ({ typing: { ...s.typing, [name]: text } }))
+
+export const changeAdding = (name, change) =>
+  setState((s) => ({ adding: { ...s.adding, [name]: change(s.adding[name] || []) } }))
+
+// Gives back what you added on a screen, and empties it there.
+export function takeAdded(name) {
+  const items = state.adding[name] || []
+  if (items.length) changeAdding(name, () => [])
+  return items
+}
 
 addEventListener('pagehide', saveNow)
 document.addEventListener('visibilitychange', () => document.hidden && saveNow())

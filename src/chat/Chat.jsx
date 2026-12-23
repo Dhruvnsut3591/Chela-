@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Logo3 } from '../art/Logo3.jsx'
 import { GENERAL } from '../ai/samples.js'
 import { skillById } from '../ai/skills.js'
-import { getState, useStore } from '../data/store.js'
+import { getState, takeAdded, useStore } from '../data/store.js'
 import { SkillEditor } from '../drafts/SkillEditor.jsx'
 import { fade, flyIn } from '../motion/fly.js'
 import { Icon } from '../ui/Icon.jsx'
@@ -115,7 +115,7 @@ function Talk({ chat }) {
             {examples
               .filter((text) => text !== last?.ask)
               .map((text) => (
-                <button key={text} onClick={() => send(id, text)}>
+                <button key={text} onClick={() => send(id, text, takeAdded(`chat-${id}`))}>
                   {text}
                 </button>
               ))}
@@ -123,7 +123,7 @@ function Talk({ chat }) {
         )}
       </div>
 
-      <TypeBox name={`chat-${id}`} hint={`Ask ${agent}`} onSend={(text) => send(id, text)} />
+      <TypeBox name={`chat-${id}`} hint={`Ask ${agent}`} onSend={(text, items) => send(id, text, items)} />
 
       {panel === 'skill' && (
         <Sheet title={skill.name} onClose={() => setPanel(null)}>

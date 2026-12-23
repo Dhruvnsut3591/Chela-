@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { setTyping, useStore } from '../data/store.js'
+import { changeAdding, setTyping, takeAdded, useStore } from '../data/store.js'
 import { fade, flyBack } from '../motion/fly.js'
 import { Nav } from '../ui/Nav.jsx'
 import { goTo, left } from '../ui/route.js'
@@ -11,10 +11,13 @@ import { DAYS, doneCount, MOST_PLANS } from './plan.js'
 import { RoadmapPanel } from './RoadmapPanel.jsx'
 import { addPlan } from './save.js'
 
+const NONE = []
+
 // All your roadmaps in one orbit. Only the picture and the names: everything else opens after a tap.
 export function RoadmapList() {
   const plans = useStore((s) => s.plans)
   const prompt = useStore((s) => s.typing.goal) || ''
+  const items = useStore((s) => s.adding.goal) || NONE
   const named = useStore((s) => s.typing.goalName) // the name you typed. Until then Chela finds one in your prompt
   const [open, setOpen] = useState(null) // NEW, or the id of a roadmap
   const screen = useRef(null)
@@ -80,10 +83,12 @@ export function RoadmapList() {
           full={full}
           prompt={prompt}
           onPrompt={(text) => setTyping('goal', text)}
+          items={items}
+          onItems={(change) => changeAdding('goal', change)}
           name={name}
           onName={(text) => setTyping('goalName', text)}
           onMake={() => {
-            addPlan(name.trim() || anyName(prompt), prompt)
+            addPlan(name.trim() || anyName(prompt), prompt, takeAdded('goal'))
             setTyping('goal', '')
             setTyping('goalName', undefined)
             setOpen(null)
