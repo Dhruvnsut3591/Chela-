@@ -1,16 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useToday } from '../data/day.js'
+import { Icon } from '../ui/Icon.jsx'
 import { Sheet } from '../ui/Sheet.jsx'
 import { DayTask } from './DayTask.jsx'
 import { letterFor, logoFor, LOGOS } from './logos.js'
+import { anyName } from './name.js'
 import { DAYS, doneCount, todayIndex } from './plan.js'
+import { PromptForm } from './PromptForm.jsx'
 import { LogoArt } from './RoadmapLogo.jsx'
-import { setDone, setLogo } from './save.js'
+import { setDone, setLogo, setPrompt } from './save.js'
 
-// What you see after a tap on a roadmap's logo: today's task, and two ways to go on.
+// What you see after a tap on a roadmap's logo: today's task, your prompt, and two ways to go on.
 export function RoadmapPanel({ plan, onOpen, onDone, onClose, onReady }) {
   const today = useToday()
-  const [picking, setPicking] = useState(false)
+  const [part, setPart] = useState('') // '', logo or prompt
   const index = todayIndex(plan, today)
   const day = plan.days[index]
   const todo = day && !day.doneOn
@@ -21,11 +24,13 @@ export function RoadmapPanel({ plan, onOpen, onDone, onClose, onReady }) {
   }
 
   return (
-    <Sheet title={plan.goal} clear onClose={onClose} onReady={onReady}>
-      {picking ? (
+    <Sheet title={plan.goal} untitled={part === 'prompt'} clear onClose={onClose} onReady={onReady}>
+      {part === 'prompt' ? (
+        <PromptChanger plan={plan} onDone={() => setPart('')} />
+      ) : part === 'logo' ? (
         <>
           <LogoPicker plan={plan} />
-          <button className="big plain" onClick={() => setPicking(false)}>
+          <button className="big plain" onClick={() => setPart('')}>
             Keep this logo
           </button>
         </>
@@ -43,8 +48,12 @@ export function RoadmapPanel({ plan, onOpen, onDone, onClose, onReady }) {
             <h3>All {DAYS} days are done. Well done!</h3>
           )}
           {todo && <DayTask today={today} onDone={finish} />}
+          <button className="prompt-line" onClick={() => setPart('prompt')}>
+            <span>{plan.prompt || 'Add a prompt for this course'}</span>
+            <Icon name="edit" size={20} />
+          </button>
           <div className="pair">
-            <button className="big plain" onClick={() => setPicking(true)}>
+            <button className="big plain" onClick={() => setPart('logo')}>
               Change logo
             </button>
             <button className={`big ${todo ? 'plain' : 'main'}`} onClick={onOpen}>
@@ -54,6 +63,31 @@ export function RoadmapPanel({ plan, onOpen, onDone, onClose, onReady }) {
         </div>
       )}
     </Sheet>
+  )
+}
+
+// The same prompt box as for a new roadmap, with what you wrote before.
+function PromptChanger({ plan, onDone }) {
+  const [prompt, change] = useState(plan.prompt || '')
+  const [name, setName] = useState(plan.goal)
+  const box = useRef(null)
+  useEffect(() => {
+    box.current.focus()
+    box.current.setSelectionRange(prompt.length, prompt.length)
+  }, [])
+  return (
+    <PromptForm
+      prompt={prompt}
+      onPrompt={change}
+      name={name}
+      onName={setName}
+      boxRef={box}
+      button="Save"
+      onSend={() => {
+        setPrompt(plan.id, name.trim() || anyName(prompt) || plan.goal, prompt)
+        onDone()
+      }}
+    />
   )
 }
 

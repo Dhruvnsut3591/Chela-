@@ -194,7 +194,8 @@ const list = (key) =>
   LOGOS.flatMap((logo) => (logo[key] || '').split('|').map((word) => [word, logo]))
     .filter(([word]) => word)
     .sort((a, b) => b[0].length - a[0].length)
-const WORDS = [...list('words'), ...list('weak')]
+const STRONG = list('words')
+const WORDS = [...STRONG, ...list('weak')]
 
 // The first letter or number of your goal, big. A star when there is none.
 export function letterFor(goal) {
@@ -202,15 +203,22 @@ export function letterFor(goal) {
   return letter ? { id: 'letter', name: 'First letter', letter: letter.toLocaleUpperCase() } : BY_ID.star
 }
 
-// The logo that fits the words of a goal. Only whole words count, so "chair" is not AI.
-export function logoForGoal(goal) {
-  const text = ` ${goal
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .split(/[^\p{L}\p{N}\p{M}]+/u)
-    .join(' ')} `
-  const found = WORDS.find(([word]) => text.includes(` ${word} `) || text.includes(` ${word}s `))
-  return found ? found[1] : letterFor(goal)
+// Only whole words count, so "chair" is not AI.
+const plainWords = (text) => ` ${text.split(/[^\p{L}\p{N}\p{M}]+/u).join(' ')} `
+const find = (goal, words) => {
+  const text = plainWords(goal.toLowerCase().replace(/&/g, ' and '))
+  return words.find(([word]) => text.includes(` ${word} `) || text.includes(` ${word}s `))
+}
+
+// The logo that fits the words of a goal.
+export const logoForGoal = (goal) => find(goal, WORDS)?.[1] || letterFor(goal)
+
+// The first topic word in a longer text that has a logo, written the way you wrote it.
+export function knownWord(goal) {
+  const word = find(goal, STRONG)?.[0]
+  const text = plainWords(goal)
+  const at = word ? text.toLowerCase().indexOf(` ${word}`) : -1
+  return at < 0 ? '' : text.slice(at + 1).match(new RegExp(`^${word}s?`, 'i'))[0]
 }
 
 // The logo you chose for this roadmap, or the one that fits its goal.

@@ -31,6 +31,8 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 | PYQ analysis before exams | SAMPLE |
 | A goal becomes a 30-day roadmap, and I can have many | DONE (only GENAI has sample topics) |
 | Every roadmap has its own logo, and all are connected in one orbit | BUILT, waits for my yes |
+| Typing boxes grow upwards when a line is full | BUILT, waits for my yes |
+| A whole prompt for a custom course or roadmap | BUILT, waits for my yes. The prompt is kept. Real days made from it: LATER (needs the real AI) |
 | A brand-new logo drawn for any topic | LATER (needs the real AI) |
 | Roadmap becomes a course: best video, tick box, practice, doubts | Tick box, blog link and video link DONE (I add the links). Practice and doubts NEXT |
 | Missed days: starts with revision, then a new plan, no guilt | NEXT |

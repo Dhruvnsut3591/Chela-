@@ -5,12 +5,13 @@ export const PER_PLANET = 6
 export const MOST_PLANS = 11 // more would make the logos and names in the orbit too small to tap
 
 // Until the real AI is connected, only GENAI has sample topic names. Other goals get plain numbers,
-// because Chela never makes up topics.
-export function makePlan(goal) {
+// because Chela never makes up topics. The whole prompt is kept, so the real AI can use it later.
+export function makePlan(goal, prompt = '') {
   const known = /^(gen|generative)\s*ai$/i.test(goal.trim())
   return {
     id: crypto.randomUUID(),
     goal: goal.trim(),
+    prompt: prompt.trim(),
     parts: known ? GENAI_PARTS : GENAI_PARTS.map((_, i) => `Part ${i + 1}`),
     days: Array.from({ length: DAYS }, (_, i) => ({
       title: known ? GENAI_DAYS[i] : `Topic ${i + 1}`,

@@ -44,8 +44,9 @@ Where this differs from other parts of this file, this part wins.
   Four options do not open a chat: Planning's Roadmap and Today, Assistant's My skills and Ask anything.
 - **Roadmap tab:** only the animation. Every roadmap is a 3D dotted logo that fits its topic, all joined by a dotted line in one orbit.
   **Nothing sits in the middle.** A small name under each logo. "New" is one of the spots. No other text or buttons before a tap.
-  - Tap a logo: it comes forward, and a small panel shows today's task, Easy or Free, Done, Change logo and Open roadmap (the spaceship path).
-  - Tap New and type a goal: the plus turns into the matching logo, flies out and joins the others. The page updates by itself.
+  - Tap a logo: it comes forward, and a small panel shows today's task, Easy or Free, Done, the prompt (tap to change it), Change logo and Open roadmap (the spaceship path).
+  - Tap New and write a **whole prompt** (many lines). Chela finds a short name in it (`name.js`), and Dhruv can change the name. The plus turns into the matching logo, flies out and joins the others. The page updates by itself.
+  - The prompt is saved as `plan.prompt`, for the real AI in Stage 3. Until then the days are samples, and the panel says so.
   - No matching logo: the first letter of the goal in 3D dots. At most 11 roadmaps, so names stay easy to read and tap.
 - **The path:** each day has a small blog logo and video logo. Dhruv adds the links.
 - **Drafts** takes the place of Skills in the menu. Floating 3D blocks with a beagle, in dots, that hops to Skills, Chat history or Past work.
@@ -123,7 +124,7 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 | `src/dots/` | draws a 3D scene as dots: `halftone.js` (drawing), `stage.js` (loop, fingers, Calm mode), `shapes.js` |
 | `src/roadmap/` | the orbit of all roadmaps (`RoadmapList.jsx`, `orbit.js` moves it, `shapes.js` and `sheet.js` make the logos 3D), `logos.js` (all logos and the words that pick them), the two panels, the path, the links, and the 30-day plan rules (`plan.js`) |
 | `src/drafts/` | the board (`board.js` moves the beagle, `world.js` is its shape), Skills, Chat history, Past work |
-| `src/ui/` | menu, panels, notes, screen changes |
+| `src/ui/` | menu, panels, notes, screen changes, and `GrowBox.jsx` (the typing box) |
 | `tools/make_icons.cjs`, `make_face.py` | make the app icons and the dots of the robot head |
 
 ## Commands
@@ -145,6 +146,7 @@ React and Vite, plain JavaScript. The app lives in `src/`. The approved Stage 1 
 
 - Saved data is under `chela.v1`, now version 2. Keep old saved data working when you change its shape (`convert.js`).
 - Only `http` and `https` links are kept (`cleanLink` in `plan.js`), and they open with `rel="noopener noreferrer"`.
+- Every box for longer text is a `GrowBox`: a full line goes to a new line and the box gets taller, upwards. Never let text slide sideways.
 - Do not use the browser's own `<form>`: a locked page (like the private preview) blocks it, and the button then does nothing. Use `src/ui/Form.jsx`.
 - Put braces around `scrollTo` inside a React effect. New Chrome returns a value that React mistakes for a clean-up step.
 - Real words the user types (subject, units, PYQs) are used as they are. Never add topics to them.

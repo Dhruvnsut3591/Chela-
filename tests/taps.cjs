@@ -76,7 +76,7 @@ const contrast = (p) =>
     return low
   })
 
-async function phone(browser, options = {}) {
+async function phone(browser, options = {}, before = null) {
   const context = await browser.newContext({
     viewport: { width: 360, height: 740 },
     hasTouch: true,
@@ -84,6 +84,7 @@ async function phone(browser, options = {}) {
     colorScheme: 'dark',
     ...options,
   })
+  if (before) await context.addInitScript(before)
   const p = await context.newPage()
   p.setDefaultTimeout(5000)
   p.on('pageerror', (e) => check('script error', false, e.message))
@@ -164,6 +165,14 @@ async function sizes(browser, width, height, colorScheme) {
   await pause(p, 1200)
   await tapLogo(p, 'New')
   await look('new roadmap')
+  await p.fill('dialog textarea', 'I want to learn GENAI from zero, one hour every day. '.repeat(20))
+  await pause(p, 200)
+  await look('long prompt')
+  // The phone's keyboard takes a big part of the screen.
+  await p.setViewportSize({ width, height: height - 290 })
+  await pause(p, 300)
+  await look('long prompt with the keyboard')
+  await p.setViewportSize({ width, height })
   await go(p, 'drafts-work')
   await p.tap('.page-card')
   await pause(p, 300)
@@ -331,10 +340,32 @@ async function roadmaps(browser) {
 
   // Make a roadmap: the page stays, and the new one joins the orbit.
   await tapLogo(p, 'New')
-  check('New asks for a goal', await p.isVisible('dialog input'))
+  check('New asks for a whole prompt', await p.isVisible('dialog textarea'))
   check('nothing makes the page wider', (await p.evaluate(() => innerWidth)) === 360)
   await p.tap('text=Make roadmap')
   check('an empty goal makes nothing', (await p.isVisible('dialog')) && (await planNames(p)).length === 2)
+  // The box gets taller, upwards, with every full line.
+  const words = 'I want to learn fluid mechanics from zero.'
+  const boxAt = () => p.locator('dialog textarea').boundingBox()
+  await p.fill('dialog textarea', words)
+  const small1 = await boxAt()
+  check('the name comes from the prompt', (await p.inputValue('dialog input')) === 'Fluid mechanics')
+  await p.fill('dialog textarea', `${words} ${'I have one hour every day. '.repeat(8)}`)
+  await pause(p, 300)
+  const tall = await boxAt()
+  check('the box grows', tall.height > small1.height + 60, `${small1.height} ${tall.height}`)
+  check('and it grows upwards', tall.y < small1.y - 60)
+  const fits = await p.locator('dialog textarea').evaluate((e) => e.scrollWidth <= e.clientWidth)
+  check('nothing slides sideways', fits)
+  await p.fill('dialog input', 'Fluids')
+  await p.fill('dialog textarea', `${words}\nOne hour a day.`)
+  check('a name you typed stays', (await p.inputValue('dialog input')) === 'Fluids')
+  await pause(p, 500)
+  await p.reload()
+  await pause(p, 1700)
+  await tapLogo(p, 'New')
+  check('a half-typed prompt stays', (await p.inputValue('dialog textarea')) === `${words}\nOne hour a day.`)
+  check('and its name too', (await p.inputValue('dialog input')) === 'Fluids')
   await p.fill('dialog input', 'Fluid mechanics')
   await p.tap('text=Make roadmap')
   await pause(p, 1800)
@@ -363,6 +394,14 @@ async function roadmaps(browser) {
   await pause(p, 400)
   check('done counts the day', /^1 of 30/.test(await p.textContent('.count')))
   check('then nothing more is asked', !(await p.isVisible('dialog .task')))
+  check('the panel shows your prompt', (await p.textContent('.prompt-line')).startsWith(words))
+  await p.tap('.prompt-line')
+  const box = p.locator('dialog textarea')
+  check('all of it is there', (await box.inputValue()) === `${words}\nOne hour a day.`)
+  await box.fill('My new prompt')
+  await p.tap('dialog >> text="Save"')
+  check('it can be changed', (await p.textContent('.prompt-line')) === 'My new prompt')
+  check('the name stays', (await p.textContent('dialog h2')) === 'Fluid mechanics')
   await p.tap('text=Change logo')
   check('Fluid mechanics has the drop', await p.isVisible('.logos [aria-label=Drop][aria-pressed=true]'))
   const small = await faults(p)
@@ -472,7 +511,7 @@ async function full(browser) {
   await pause(p, 900)
   await tapLogo(p, 'New')
   check('a full orbit says so', /full with 11/.test(await p.textContent('dialog')))
-  check('and takes no more', !(await p.isVisible('dialog input')))
+  check('and takes no more', !(await p.isVisible('dialog textarea')))
   await p.context().close()
 }
 
@@ -672,15 +711,11 @@ async function framed(browser) {
   await pause(p, 500)
   check('locked page: a question is sent', (await f.textContent('.mine')) === 'Hello')
   await go(f, 'roadmap', 1200)
-  for (const [goal, how] of [
-    ['Python', 'tap'],
-    ['Physics', 'Enter'],
-  ]) {
+  for (const goal of ['Python', 'Physics']) {
     await p.touchscreen.tap(...(await logoSpot(f, 'New')))
     await pause(p, 600)
-    await f.fill('dialog input', goal)
-    if (how === 'tap') await f.tap('text=Make roadmap')
-    else await f.press('dialog input', 'Enter')
+    await f.fill('dialog textarea', goal)
+    await f.tap('text=Make roadmap')
     await pause(p, 1500)
   }
   check('locked page: roadmaps are made', (await planNames(f)).join() === 'New,GENAI,Python,Physics')
@@ -690,6 +725,31 @@ async function framed(browser) {
   await f.tap('text=Save links')
   await pause(p, 300)
   check('locked page: a link is saved', await f.isVisible('[aria-label="Open blog"]'))
+  await p.context().close()
+}
+
+// A phone that cannot make boxes taller by itself.
+async function older(browser) {
+  const p = await phone(browser, {}, () => {
+    const real = CSS.supports.bind(CSS)
+    CSS.supports = (...a) => a[0] !== 'field-sizing' && real(...a)
+    addEventListener('DOMContentLoaded', () => {
+      document.head.append(
+        Object.assign(document.createElement('style'), {
+          textContent: 'textarea { field-sizing: fixed !important }',
+        }),
+      )
+    })
+  })
+  await go(p, 'agent-study', 900)
+  const tall = async (text) => {
+    await p.fill('.agent-panel textarea', text)
+    return (await p.locator('.agent-panel textarea').boundingBox()).height
+  }
+  const [one, five] = [await tall('Hi'), await tall('A question that needs some lines. '.repeat(5))]
+  check('older phone: the box grows', one < 60 && five > one + 60, `${one} ${five}`)
+  const back = await tall('Hi')
+  check('older phone: and gets small again', back === one, `${back} ${one}`)
   await p.context().close()
 }
 
@@ -720,7 +780,10 @@ async function offline(browser) {
 }
 
 ;(async () => {
-  const jobs = [agents, study, roadmaps, full, drafts, days, quiet, framed, offline].map((f) => [f.name, f])
+  const jobs = [agents, study, roadmaps, full, drafts, days, quiet, framed, older, offline].map((f) => [
+    f.name,
+    f,
+  ])
   for (const [w, h, c] of [
     [360, 640, 'dark'],
     [360, 740, 'light'],

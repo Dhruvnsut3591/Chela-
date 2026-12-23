@@ -1,24 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { setTyping, useStore } from '../data/store.js'
-import { Form } from '../ui/Form.jsx'
 import { Sheet } from '../ui/Sheet.jsx'
-import { DAYS, MOST_PLANS } from './plan.js'
+import { MOST_PLANS } from './plan.js'
+import { PromptForm } from './PromptForm.jsx'
 
-// Asks for a goal. While you type, the plus in the orbit already turns into the matching logo.
-export function NewRoadmap({ full, onMake, onClose, onReady }) {
-  const goal = useStore((s) => s.typing.goal) || ''
+// Asks for a prompt. While you type, the plus in the orbit already turns into the matching logo.
+export function NewRoadmap({ full, prompt, onMake, onClose, onReady, ...rest }) {
   const box = useRef(null)
   useEffect(() => {
     box.current?.focus()
   }, [])
 
-  function make() {
-    if (goal.trim()) onMake(goal)
-    else box.current.focus()
-  }
-
   return (
-    <Sheet title="New roadmap" clear onClose={onClose} onReady={onReady}>
+    <Sheet title="New roadmap" untitled={!full} clear onClose={onClose} onReady={onReady}>
       {full ? (
         <>
           <p>
@@ -30,21 +23,13 @@ export function NewRoadmap({ full, onMake, onClose, onReady }) {
           </button>
         </>
       ) : (
-        <Form className="new-goal" onSend={make}>
-          <input
-            ref={box}
-            value={goal}
-            onChange={(e) => setTyping('goal', e.target.value)}
-            placeholder="Type your goal"
-            aria-label={`Your goal for ${DAYS} days`}
-            autoComplete="off"
-            maxLength={40}
-            enterKeyHint="go"
-          />
-          <button className="big main" onClick={make}>
-            Make roadmap
-          </button>
-        </Form>
+        <PromptForm
+          {...rest}
+          prompt={prompt}
+          boxRef={box}
+          button="Make roadmap"
+          onSend={() => (prompt.trim() ? onMake() : box.current.focus())}
+        />
       )}
     </Sheet>
   )

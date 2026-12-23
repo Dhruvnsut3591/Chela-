@@ -313,9 +313,61 @@
 .plan-panel .task {
   margin: 0;
 }
-.new-goal {
+.prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-top: 1px solid var(--dim);
+  border-bottom: 1px solid var(--dim);
+  text-align: left;
+}
+.prompt-line span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- A whole prompt for a roadmap ---------- */
+.prompt-form {
   display: grid;
   gap: 12px;
+}
+.prompt-form textarea {
+  min-height: 118px;
+  max-height: min(42dvh, 340px);
+}
+/* The name looks like the title of the panel, and you can type in it. */
+.plan-name {
+  position: relative;
+}
+.plan-name input {
+  height: 48px;
+  padding: 0 34px 0 0;
+  border: 0;
+  border-radius: 0;
+  font: 600 23px var(--title);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+}
+.plan-name input::placeholder {
+  opacity: 1;
+}
+.plan-name svg {
+  position: absolute;
+  right: 4px;
+  top: 14px;
+  pointer-events: none;
+}
+/* With the keyboard open, the box needs the space. */
+@media (max-height: 479px) {
+  .prompt-form .note {
+    display: none;
+  }
+  .prompt-form textarea {
+    min-height: 76px;
+  }
 }
 
 /* ---------- The logos to choose from ---------- */

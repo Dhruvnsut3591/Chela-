@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { setTyping, useStore } from '../data/store.js'
+import { GrowBox } from '../ui/GrowBox.jsx'
 import { Icon } from '../ui/Icon.jsx'
 
 // The box you type in. Half-typed words are kept under the name of the screen.
@@ -13,9 +14,8 @@ export function TypeBox({ name, hint, onSend }) {
   }
   return (
     <div className="type">
-      <textarea
+      <GrowBox
         ref={box}
-        rows={1}
         value={text}
         onChange={(e) => setTyping(name, e.target.value)}
         onKeyDown={(e) => {

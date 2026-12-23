@@ -4,6 +4,7 @@ import { sampleAnswer, stepsFor } from '../src/ai/samples.js'
 import { editSkill, SKILLS, skillFor, skillText } from '../src/ai/skills.js'
 import { convert } from '../src/data/convert.js'
 import { letterFor, logoFor, logoForGoal, LOGOS } from '../src/roadmap/logos.js'
+import { anyName, nameFor } from '../src/roadmap/name.js'
 import { layOut } from '../src/roadmap/path.js'
 import { cleanLink, doneCount, makePlan, nextDay, tick, todayIndex } from '../src/roadmap/plan.js'
 
@@ -132,6 +133,31 @@ test('only whole words count, and other goals get their first letter', () => {
     assert.equal(logoForGoal(goal).letter, letter, goal)
   assert.equal(logoForGoal('!!').id, 'star')
   assert.equal(letterFor('').id, 'star')
+})
+
+test('a short name is found in a whole prompt', () => {
+  for (const [prompt, name] of [
+    ['I want to learn GENAI from zero. I know basic Python and have one hour a day.', 'GENAI'],
+    ['Make a 30 day roadmap for control systems for my GATE exam', 'Control systems'],
+    ['I want a custom course in which I learn Python with projects', 'Python'],
+    ['I want to learn machine learning and deep learning with projects', 'Machine learning'],
+    ['I am weak in thermodynamics. Please make an easy plan', 'Thermodynamics'],
+    ['mujhe python seekhna hai 30 din me', 'Python'],
+    ['Learn C++', 'C++'],
+    ['create a course to master PLC programming, ladder logic and SCADA', 'PLC programming'],
+    ['Fluid mechanics', 'Fluid mechanics'],
+    ['kathak', 'Kathak'],
+    ['I want to le', ''], // still typing
+    ['', ''],
+  ])
+    assert.equal(nameFor(prompt), name, prompt)
+  assert.equal(anyName('I want to be a better person'), 'I want to be')
+  assert.ok(anyName('x'.repeat(4000)).length <= 40)
+})
+
+test('a roadmap keeps its whole prompt', () => {
+  assert.equal(makePlan('GENAI', ' Line one\nLine two ').prompt, 'Line one\nLine two')
+  assert.equal(makePlan('GENAI').prompt, '')
 })
 
 test('a logo you choose wins, and older roadmaps without one still get theirs', () => {

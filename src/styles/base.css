@@ -212,6 +212,8 @@ textarea {
   display: block;
   padding: 13px 20px;
   resize: none;
+  /* Taller with every full line. GrowBox.jsx does the same on older phones. */
+  field-sizing: content;
 }
 ::placeholder {
   color: var(--ink);
@@ -317,6 +319,10 @@ dialog.clear::backdrop {
 .sheet h3 {
   font-size: 17px;
   margin-bottom: -6px;
+}
+.sheet textarea {
+  min-height: 142px;
+  max-height: 46dvh;
 }
 .sheet label {
   display: grid;

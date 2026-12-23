@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { addPdf, listPdfs, removePdf } from '../data/files.js'
 import { setState, useStore } from '../data/store.js'
+import { GrowBox } from '../ui/GrowBox.jsx'
 import { Icon } from '../ui/Icon.jsx'
 import { Sheet } from '../ui/Sheet.jsx'
 
@@ -41,7 +42,7 @@ function Syllabus() {
       </label>
       <label>
         Units, one on each line
-        <textarea
+        <GrowBox
           rows={5}
           value={study.units}
           onChange={(e) => change({ units: e.target.value })}
@@ -117,7 +118,7 @@ function Pyqs() {
     <>
       <label>
         Past questions, one on each line
-        <textarea
+        <GrowBox
           rows={7}
           value={study.pyqs}
           onChange={(e) => change({ pyqs: e.target.value })}

@@ -62,6 +62,9 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] A new roadmap flies in and joins the others by itself. When you delete one, the gap closes
 - [x] Tap a logo for a small panel: today's task, Done, Change logo, Open roadmap
 - [x] Full check, then update your preview page
+- [x] You liked it and asked for two changes:
+  - [x] Every typing box gets taller, upwards, when a line is full. Nothing slides sideways
+  - [x] "+ New" has a whole prompt box. Chela finds the short name in it, and you can change both later
 - [ ] **You try it, and say yes or what to change**
 - [ ] Save to the main branch
 

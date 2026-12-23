@@ -4,6 +4,7 @@ import { fade, flyBack } from '../motion/fly.js'
 import { Nav } from '../ui/Nav.jsx'
 import { goTo, left } from '../ui/route.js'
 import { logoFor, logoForGoal, PLUS } from './logos.js'
+import { anyName, nameFor } from './name.js'
 import { NewRoadmap } from './NewRoadmap.jsx'
 import { getOrbit, NEW } from './orbit.js'
 import { DAYS, doneCount, MOST_PLANS } from './plan.js'
@@ -13,7 +14,8 @@ import { addPlan } from './save.js'
 // All your roadmaps in one orbit. Only the picture and the names: everything else opens after a tap.
 export function RoadmapList() {
   const plans = useStore((s) => s.plans)
-  const goal = useStore((s) => s.typing.goal) || ''
+  const prompt = useStore((s) => s.typing.goal) || ''
+  const named = useStore((s) => s.typing.goalName) // the name you typed. Until then Chela finds one in your prompt
   const [open, setOpen] = useState(null) // NEW, or the id of a roadmap
   const screen = useRef(null)
   const host = useRef(null)
@@ -32,7 +34,8 @@ export function RoadmapList() {
     return leave
   }, [])
 
-  const plus = open === NEW && !full && goal.trim() ? logoForGoal(goal) : PLUS
+  const name = named ?? nameFor(prompt)
+  const plus = open === NEW && !full && name.trim() ? logoForGoal(name) : PLUS
   useEffect(() => {
     getOrbit().set(
       [{ id: NEW, logo: plus }, ...plans.map((p) => ({ id: p.id, logo: logoFor(p) }))].map((spot) => ({
@@ -75,9 +78,14 @@ export function RoadmapList() {
       {open === NEW && (
         <NewRoadmap
           full={full}
-          onMake={(text) => {
-            addPlan(text)
+          prompt={prompt}
+          onPrompt={(text) => setTyping('goal', text)}
+          name={name}
+          onName={(text) => setTyping('goalName', text)}
+          onMake={() => {
+            addPlan(name.trim() || anyName(prompt), prompt)
             setTyping('goal', '')
+            setTyping('goalName', undefined)
             setOpen(null)
           }}
           {...panel}

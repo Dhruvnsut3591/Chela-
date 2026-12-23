@@ -7,8 +7,8 @@ export const cheer = { due: false }
 
 const changePlan = (id, edit) => setState((s) => ({ plans: s.plans.map((p) => (p.id === id ? edit(p) : p)) }))
 
-export function addPlan(goal) {
-  const plan = makePlan(goal)
+export function addPlan(goal, prompt) {
+  const plan = makePlan(goal, prompt)
   setState((s) => ({ plans: [...s.plans, plan], planId: plan.id }))
   return plan.id
 }
@@ -16,6 +16,8 @@ export function addPlan(goal) {
 export const openPlan = (id) => getState().planId !== id && setState({ planId: id })
 export const markDrawn = (id) => changePlan(id, (p) => ({ ...p, drawn: true }))
 export const setLogo = (id, logo) => changePlan(id, (p) => ({ ...p, logo }))
+export const setPrompt = (id, goal, prompt) =>
+  changePlan(id, (p) => ({ ...p, goal: goal.trim(), prompt: prompt.trim() }))
 export const setLinks = (id, day, links) => changePlan(id, (p) => changeDay(p, day, links))
 
 export function setDone(id, day, doneOn) {
