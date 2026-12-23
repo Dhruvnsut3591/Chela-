@@ -4,6 +4,19 @@ Last updated: 23 December 2026
 
 **Now:** you approved the new look, and it is saved to the main branch. **Next is Stage 2B, when you say go.**
 
+## Our sections
+
+Write the name first, then what you want. Example: "Design: make the robot's eyes bigger".
+
+| Section | What it is for |
+| --- | --- |
+| **Design** | How Chela looks and moves |
+| **App** | What the screens and buttons do |
+| **Backend** | Saving, login, the real AI, hosting |
+| **Main** | Everything else: the plan, a yes, a question |
+
+To add one, write "New section:" and its name.
+
 ## What changed from the first plan
 
 | First plan | Now |

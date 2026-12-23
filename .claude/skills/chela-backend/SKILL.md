@@ -1,0 +1,50 @@
+---
+name: chela-backend
+description: The Backend section of Chela. Use for what happens behind the screens - saving, files on the phone, login, Supabase, the server, API keys, the real AI models and their free limits, n8n, reminders, hosting on Render, the preview page. Use it when Dhruv writes "Backend".
+---
+
+# Backend section
+
+What happens behind the screens: saving, login, the real AI, and where Chela runs.
+
+**Most of this is Stage 3. Plan and explain it any time, but connect nothing before Dhruv says "connect".**
+
+## How it works today
+
+- Everything is saved on the phone only. There is no server, no login and no real AI yet.
+- Saved data is under `chela.v1`, now version 2. Keep old saved data working when you change its shape (`convert.js`).
+- Files (study PDFs, and what Dhruv adds with the plus) are in the phone's own file store, IndexedDB `chela-files`, version 2. An added file has the same id as its item.
+  Files that nothing uses any more are taken out after a day.
+- At most 10 things in one prompt and 200 MB for one file. This is our own choice: check it against the free limits in Stage 3.
+- Every question goes through `src/ai/router.js`. Today it gives sample answers.
+
+## Safety and money
+
+- **Never put passwords or API keys in the app code. In Stage 3, keep them on the server side.**
+- It must be free. If something cannot stay free, tell Dhruv first. Check official pages for limits before choosing.
+- The app link will be public but not listed anywhere. No personal data is in the code. Login comes in Stage 3, before any real AI.
+
+## Stage 3, in this order
+
+1. Login, so only Dhruv can use it, and Supabase to save online.
+2. The real AI, one agent at a time. The router sends each question to the best free model, with a backup model when a free limit is reached.
+3. n8n for reminders and background work.
+4. Later: Capacitor, to turn the web app into an Android app with widgets.
+
+## Where it runs
+
+- An installable web app (PWA), made with React and Vite, plain JavaScript.
+- Host: Render, a free static site, chosen by Dhruv. Workspace "Dhruv's workspace", site name `chela-orbit`.
+  Build command `npm ci --include=dev && npm run build`, folder `dist`, branch `claude/jolly-galileo-fqfg7e`.
+  **Not created yet:** the code is private, so Dhruv must first let Render read this repository on GitHub.
+- Until then, Dhruv tries the app on the private Claude page "Chela preview" (`npm run build:page`). That page cannot be installed, and it cannot save or download files. The real app can.
+
+## Files
+
+| Place | What it holds |
+| --- | --- |
+| `src/data/saving.js` | the only file that knows where things are saved. Supabase goes here in Stage 3 |
+| `src/data/store.js`, `convert.js` | what the app remembers, and how old saved data is updated |
+| `src/data/files.js` | files kept on the phone |
+| `src/ai/router.js` | every question goes through here, with its skill and added things. Stage 3 changes this file to call our own server |
+| `vite.config.js`, `public/` | how the app is built and installed |
