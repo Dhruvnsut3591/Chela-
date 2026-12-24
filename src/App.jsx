@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
+import { startOnline } from './data/online.js'
 import { places, useRoute } from './ui/route.js'
 import { Toast } from './ui/Toast.jsx'
 import { Home } from './home/Home.jsx'
@@ -16,6 +17,8 @@ const DRAFTS = { '': Board, skills: Skills, chats: Chats, work: Work }
 
 export function App() {
   const { screen, name, id } = useRoute()
+
+  useEffect(startOnline, [])
 
   // Get the two big 3D scenes ready quietly, so they open at once later.
   useEffect(() => {

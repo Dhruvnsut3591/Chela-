@@ -1,5 +1,4 @@
-// Where Chela keeps things. Today: this phone only. In Stage 3, Supabase can be added here,
-// and no other file has to change.
+// Where Chela keeps things on this phone. The online copy is in online.js.
 const KEY = 'chela.v1'
 
 export function load() {

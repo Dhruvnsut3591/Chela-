@@ -99,6 +99,14 @@ export async function savePassword(password) {
 }
 export const leaveLink = () => set({ link: null })
 
+// Your pass for the online copy, made fresh when it is too old. null: no login, or no internet.
+export async function getPass(fresh = false) {
+  if (NO_LOGIN || !hasLogin()) return null
+  const c = await getClient()
+  const { data } = await (fresh ? c.refreshSession() : c.getSession())
+  return data.session && { token: data.session.access_token, owner: data.session.user.id }
+}
+
 export async function logOut() {
   const tell = getClient().then((c) => c.signOut({ scope: 'local' }))
   await Promise.race([tell.catch(() => {}), new Promise((done) => setTimeout(done, 4000))])

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { convert } from './convert.js'
 import { load, onOutsideChange, save } from './saving.js'
+import { NO_SYNC, stamp } from './things.js'
 import { makePlan } from '../roadmap/plan.js'
 import { say } from '../ui/say.js'
 
@@ -17,6 +18,7 @@ const START = {
   typing: {}, // half-typed text by screen, so nothing is lost
   adding: {}, // what you added to it with the plus: see src/add/items.js
   study: { subject: '', units: '', pyqs: '' },
+  sync: NO_SYNC, // what is already online: see things.js
 }
 
 const fill = (saved) => ({ ...START, ...convert(saved) })
@@ -49,13 +51,20 @@ function saveNow() {
 
 export const getState = () => state
 
-export function setState(change) {
-  state = { ...state, ...(typeof change === 'function' ? change(state) : change) }
+function use(next) {
+  state = next
   timer ||= setTimeout(saveNow, 250)
   tell()
 }
 
-const subscribe = (f) => {
+// Everything you change goes through here, and gets the time of the change.
+export const setState = (change) =>
+  use(stamp(state, { ...state, ...(typeof change === 'function' ? change(state) : change) }))
+
+// What comes from your online copy. It is not a change you made, so it gets no time.
+export const takeOnline = (change) => use(change(state))
+
+export const subscribe = (f) => {
   listeners.add(f)
   return () => listeners.delete(f)
 }

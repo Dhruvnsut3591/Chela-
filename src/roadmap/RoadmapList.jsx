@@ -15,7 +15,9 @@ const NONE = []
 
 // All your roadmaps in one orbit. Only the picture and the names: everything else opens after a tap.
 export function RoadmapList() {
-  const plans = useStore((s) => s.plans)
+  // Two devices together can have more roadmaps than the orbit can hold. The others wait their turn.
+  const all = useStore((s) => s.plans)
+  const plans = all.slice(0, MOST_PLANS)
   const prompt = useStore((s) => s.typing.goal) || ''
   const items = useStore((s) => s.adding.goal) || NONE
   const named = useStore((s) => s.typing.goalName) // the name you typed. Until then Chela finds one in your prompt
@@ -47,7 +49,7 @@ export function RoadmapList() {
       })),
       setOpen,
     )
-  }, [plans, plus])
+  }, [all, plus])
   useEffect(() => {
     if (!open) getOrbit().show(null)
   }, [open])

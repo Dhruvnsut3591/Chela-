@@ -91,7 +91,8 @@ const login = (seconds = 4e8) => ({
   user: { id: 'me', aud: 'authenticated', email: 'me@example.com', app_metadata: {}, user_metadata: {} },
 })
 
-async function phone(browser, { inside = true, answer, start = '', ...options } = {}, before = null) {
+async function phone(browser, { inside = true, answer, start = '', server, ...options } = {}, before = null) {
+  server ||= (await import('./pretend.js')).makeServer()
   const context = await browser.newContext({
     viewport: { width: 360, height: 740 },
     hasTouch: true,
@@ -109,7 +110,9 @@ async function phone(browser, { inside = true, answer, start = '', ...options } 
   await context.route('https://*.supabase.co/**', (route) => {
     const at = new globalThis.URL(route.request().url())
     const what = at.searchParams.get('grant_type') || at.pathname.split('/').pop()
-    const [status, body] = answer?.(what, route.request().postDataJSON?.() ?? {}) || [599, {}]
+    const sent = route.request().postDataJSON?.() ?? {}
+    const [status, body] =
+      answer?.(what, sent) || (what === 'sync_saved' ? [200, server.sync(sent)] : [599, {}])
     if (status === 'lost') return route.abort()
     route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } })
   })
@@ -1161,8 +1164,148 @@ async function link(browser) {
   await q.context().close()
 }
 
+// Online saving, on two phones with one online copy.
+async function online(browser) {
+  const server = (await import('./pretend.js')).makeServer()
+  let down = false
+  const answer = (what) => (down && what === 'sync_saved' ? [540, {}] : null)
+  const line = (p) => p.textContent('dialog[open] .note >> nth=1')
+  const settings = async (p) => {
+    await p.tap('[aria-label=Settings]')
+    await pause(p, 300)
+    const words = await line(p)
+    await p.tap('text=Close >> visible=true')
+    return words
+  }
+  const until = async (name, f) => {
+    for (let i = 0; i < 50; i++) {
+      if (await f()) return check(name, true)
+      await new Promise((done) => setTimeout(done, 200))
+    }
+    check(name, false)
+  }
+
+  // This phone was used before online saving came.
+  const a = await phone(browser, { server, answer }, () => {
+    if (localStorage.getItem('chela.v1')) return
+    const days = Array.from({ length: 30 }, (_, i) => ({ title: `Topic ${i + 1}`, doneOn: null }))
+    days[0].doneOn = '2026-12-20'
+    const plan = (id, goal) => ({
+      id,
+      goal,
+      prompt: 'My words',
+      items: [],
+      parts: ['a', 'b', 'c', 'd', 'e'],
+      days,
+    })
+    localStorage.setItem(
+      'chela.v1',
+      JSON.stringify({
+        version: 2,
+        look: 'dark',
+        planId: 'first',
+        plans: [plan('first', 'GENAI'), plan('two', 'Physics')],
+        typing: { 'agent-study': 'half a sentence' },
+        skillEdits: { compare: 'My own way' },
+      }),
+    )
+  })
+  await until('things go online by themselves', () => server.rows.has('plan:two'))
+  const rest = ({ sync, ...state }) => state
+  const now = rest(await saved(a))
+  check(
+    'nothing on the phone changed',
+    now.plans[0].days[0].doneOn === '2026-12-20' && now.plans.length === 2,
+  )
+  check('half-typed words stay on the phone', !JSON.stringify([...server.rows.values()]).includes('half a'))
+  await until('Settings says it is online', async () => /^Saved online/.test(await settings(a)))
+
+  // A new phone gets it all.
+  let cut = false // no internet on the second phone
+  const b = await phone(browser, {
+    server,
+    answer: (what) => (cut && what === 'sync_saved' ? ['lost'] : null),
+  })
+  await until('a new phone gets your roadmaps', async () => (await saved(b))?.plans.length === 2)
+  await go(b, 'roadmap', 1200)
+  check('and shows them', await b.isVisible('.stage-box >> text=Physics'))
+  check('with your ticks', await b.isVisible('[aria-label^="Physics, 1 of 30"]'))
+  check('and your skills', (await saved(b)).skillEdits.compare === 'My own way')
+  check('and your look', (await b.getAttribute('html', 'data-theme')) === 'dark')
+
+  // A change here is there when you open the other one.
+  await go(a, 'agent-study', 900)
+  await a.fill('.agent-panel textarea', 'Explain feedback')
+  await a.tap('.agent-panel .send')
+  await until('a chat goes online after its answer', () =>
+    [...server.rows.values()].some((r) => r.data.turns?.[0].status === 'done'),
+  )
+  const show = (p) => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await show(b)
+  await until('and is on the other phone', async () => (await saved(b)).chats.length === 1)
+  const { id } = (await saved(b)).chats[0]
+  await go(b, `chat-${id}`, 900)
+  check('where you can read it', await b.isVisible('text=Explain feedback'))
+
+  // No internet: Chela goes on, and sends it later.
+  cut = true
+  await b.fill('.type textarea', 'Second question')
+  await b.tap('.type .send')
+  await pause(b, 5200)
+  check('it is not online yet', !JSON.stringify([...server.rows.values()]).includes('Second question'))
+  await go(b, 'home', 500)
+  check('Settings says it waits', /when there is internet/.test(await settings(b)))
+  cut = false
+  await b.evaluate(() => dispatchEvent(new Event('online')))
+  await until('it goes online when the internet is back', () =>
+    JSON.stringify([...server.rows.values()]).includes('Second question'),
+  )
+
+  // Deleted here, while it is open there.
+  await go(b, `chat-${id}`, 900)
+  await go(a, 'drafts-chats', 700)
+  await a.tap('[aria-label^="Delete chat"]')
+  await until('a deleted chat is deleted online', () => server.rows.get(`chat:${id}`).data.gone)
+  await show(b)
+  await until(
+    'and leaves the other phone',
+    async () => !(await saved(b)).chats.length && (await screen(b)) === 'home',
+  )
+  await a.tap('text="Undo"')
+  await until('Undo brings it back online', () => server.rows.get(`chat:${id}`).data.turns)
+
+  // Supabase is paused: nothing breaks, and nothing is lost.
+  down = true
+  await go(a, 'roadmap-first', 1700)
+  await go(a, 'home', 300)
+  await a.tap('[aria-label=Settings]')
+  await a.tap('dialog >> text="Light"')
+  await a.tap('dialog[open] >> text="Close"')
+  await pause(a, 3800)
+  check('a paused project does not disturb', await a.isVisible('.home h1'))
+  await a.reload()
+  await pause(a, 1000)
+  down = false
+  await until('it goes online later', () => server.rows.get('settings').data.look === 'light')
+
+  // Log out sends the last changes first, and keeps everything here.
+  await a.tap('[aria-label=Settings]')
+  await a.tap('dialog >> text="Dark"')
+  await a.tap('text="Log out"')
+  await a.tap('text="Yes, log out"')
+  await a.waitForSelector('text="to continue to Chela"')
+  check('log out saves first', server.rows.get('settings').data.look === 'dark')
+  check('log out deletes nothing', (await saved(a)).plans.length === 2)
+  const names = [...server.rows.keys()].length
+  await pause(a, 3500)
+  check('nothing is sent after log out', [...server.rows.keys()].length === names)
+  await a.context().close()
+  await b.context().close()
+}
+
 ;(async () => {
   const jobs = [
+    online,
     door,
     staying,
     link,
