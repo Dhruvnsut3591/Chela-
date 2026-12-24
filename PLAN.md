@@ -111,7 +111,8 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
   - [x] The login works, tested with old saved things and without internet
   - [x] You turn off new sign-ups in Supabase
   - [x] You add Chela's address in Supabase, for "Forgot password"
-  - [ ] You say yes, it goes live, and you log in on your phone
+  - [x] You say yes, and it goes live (24 December 2026)
+  - [ ] You log in once on your phone
 - [ ] Online saving (needs its own yes)
 - [ ] Check the free limits on the official pages, and tell you
 - [ ] Connect one agent at a time, and test each one

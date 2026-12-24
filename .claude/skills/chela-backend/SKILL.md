@@ -24,7 +24,7 @@ What happens behind the screens: saving, login, the real AI, and where Chela run
 - It must be free. If something cannot stay free, tell Dhruv first. Check official pages for limits before choosing.
 - The app link is public but not listed anywhere. No personal data is in the code. Login comes in Stage 3, before any real AI.
 
-## Login (built, waiting for a yes to go live)
+## Login (approved and live since 24 December 2026)
 
 - Email and password with Supabase. No "Create account". Dhruv makes the only user in Supabase, and new sign-ups are turned off there.
 - The page (`src/login/Login.jsx`) works like Gmail's, as Dhruv asked: email, Next, password. Chela's own robot and colours, never Google's logo.

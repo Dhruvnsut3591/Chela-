@@ -43,7 +43,7 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 | Research, scripts and captions that continue from my older videos | SAMPLE, LATER with real AI |
 | Study the style of a YouTube video I paste, and write animation prompts | SAMPLE, LATER with real AI |
 | Installed on my phone, opens without internet | DONE: https://chela-orbit.onrender.com |
-| Login, so only I can use it | Built and tested. Not live yet |
+| Login, so only I can use it | DONE |
 | My data saved online, not only on one phone | LATER (Supabase) |
 | Reminders and background work | LATER (n8n) |
 | Real home screen widgets | LATER (Capacitor turns the web app into an Android app) |
