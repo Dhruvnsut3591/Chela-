@@ -65,3 +65,9 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 ## Not part of Chela
 
 My five Instagram channels, WhatsApp, Telegram, other users, payments.
+
+## My course (standing rule)
+
+The course is `docs/course/Chela_Course.pdf`. How to build it is in `docs/course/README.md`.
+
+When I ask to update the course, read everything new in both conversations and the project files. Add new features, decisions, code and screenshots to the right lessons, move a topic from Part B to Part A once our app uses it, correct anything outdated, add a "What changed" entry, raise the version, and rebuild the PDF.

@@ -1,0 +1,125 @@
+/* The look of the course. Part A is teal, Part B is rust. No text is smaller than 11 pt. */
+@page { size: A4; margin: 17mm 18mm 18mm; @bottom-left { content: "Chela course"; font: 11pt Atkinson; color: #4a5458 } @bottom-right { content: counter(page); font: 11pt Atkinson; color: #4a5458 } }
+@page a { @bottom-left { content: "Part A: our app"; font: 11pt Atkinson; color: #0b6e6a } @bottom-right { content: counter(page); font: 700 11pt Atkinson; color: #0b6e6a } }
+@page b { @bottom-left { content: "Part B: extra, not in our app yet"; font: 11pt Atkinson; color: #a8400f } @bottom-right { content: counter(page); font: 700 11pt Atkinson; color: #a8400f } }
+@page full { margin: 0; @bottom-left { content: none } @bottom-right { content: none } }
+:root { --ink: #0a0d14; --soft: #4a5458; --line: #cdd6d8; --acc: #0b6e6a; --tint: #e3f2f0; --deep: #084f4c }
+.b, .pb-page { --acc: #a8400f; --tint: #fcebe2; --deep: #7c2e09 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { -webkit-print-color-adjust: exact }
+body { font: 11.5pt/1.5 Atkinson, sans-serif; color: var(--ink); overflow-wrap: break-word }
+h1, h2, h3, h4 { font-family: Geist, sans-serif; font-weight: 600; line-height: 1.2; break-after: avoid; text-wrap: balance }
+a { color: inherit; text-decoration-color: var(--acc); text-underline-offset: 2px }
+p { margin: 0 0 8pt; orphans: 3; widows: 3 }
+strong { font-weight: 700 }
+code { font: 11pt "DejaVu Sans Mono", monospace; letter-spacing: -.35pt; background: #eef2f3; padding: 0 2.500pt; border-radius: 3pt; overflow-wrap: anywhere }
+ul, ol { margin: 0 0 9pt 17pt }
+li { margin-bottom: 3pt; padding-left: 2pt }
+li::marker { color: var(--acc); font-weight: 700 }
+
+.cover { page: full; height: 297mm; background: #080a10; color: #eef6f6; padding: 24mm 20mm; position: relative; overflow: hidden }
+.cover h1 { font-size: 46pt; letter-spacing: -1pt; line-height: 1.05; max-width: 150mm }
+.cover .sub { font-size: 16pt; line-height: 1.4; margin-top: 10pt; max-width: 125mm; color: #c3d2d2 }
+.cover img { position: absolute; width: 150mm; right: -14mm; top: 62mm; clip-path: inset(17% 0 34% 0) }
+.cover .ver { position: absolute; left: 20mm; bottom: 20mm; font-size: 13pt; line-height: 1.5 }
+.cover .ver b { font: 600 17pt Geist; color: #45cfc6 }
+
+.front, .back { break-before: page }
+.front h2, .back h2 { font-size: 25pt; margin-bottom: 12pt }
+.front h3 { font-size: 14pt; margin: 12pt 0 4pt }
+h3.pa { color: #0b6e6a } h3.pb { color: #a8400f }
+.toc { list-style: none; margin: 0 }
+.toc li { padding: 0; margin: 0 }
+.toc a { display: grid; grid-template-columns: 30pt 1fr 48pt 26pt; text-decoration: none; padding: 2.200pt 0; border-bottom: .5pt solid var(--line); line-height: 1.3 }
+.toc.end a { grid-template-columns: 0 1fr 48pt 26pt }
+.toc em { font-style: normal; color: var(--soft); text-align: right } .toc i { font-style: normal; font-weight: 700; text-align: right }
+.checks { list-style: none; margin: 8pt 0 0; columns: 2; column-gap: 20pt }
+.checks li { display: grid; grid-template-columns: 17pt 27pt 1fr; break-inside: avoid; padding: 3.500pt 0; margin: 0; line-height: 1.3; border-bottom: .5pt solid var(--line) }
+.checks u { width: 11pt; height: 11pt; border: 1.200pt solid var(--ink); border-radius: 2.500pt; margin-top: 2pt }
+.checks .a b { color: #0b6e6a } .checks .b b { color: #a8400f }
+
+.part { page: full; height: 297mm; background: var(--deep); color: #fff; padding: 88mm 20mm 0 }
+.part p { font-size: 18pt } .part h2 { font-size: 48pt; margin: 4pt 0 14pt; letter-spacing: -1pt; line-height: 1.05 } .part .d { font-size: 14pt; max-width: 125mm; line-height: 1.5 }
+
+.lesson { break-before: page }
+.lesson.a { page: a } .lesson.b { page: b }
+.lesson > header { border-top: 5pt solid var(--acc); padding-top: 9pt; margin-bottom: 11pt }
+.lesson .no { color: var(--acc); font-weight: 700; margin: 0; display: flex; justify-content: space-between }
+.lesson .no span { font-weight: 400; color: var(--soft) }
+.lesson h2 { font-size: 24pt; letter-spacing: -.4pt }
+.extra { display: inline-block; background: var(--acc); color: #fff; font-weight: 700; padding: 1pt 8pt; border-radius: 9pt; margin: 6pt 0 0 }
+.lesson h3, .back h3 { font-size: 15pt; margin: 15pt 0 5pt; color: var(--deep) }
+h4 { font-size: 12.500pt; margin: 10pt 0 3pt }
+.goal, .like, .do, .note, .inapp, .space { break-inside: avoid; border-radius: 7pt; padding: 8pt 12pt; margin: 0 0 9pt }
+.goal p, .like p, .do p, .note p, .inapp p, .space p { margin: 0 }
+.goal { background: var(--deep); color: #fff } .goal code { color: var(--ink) }
+.like { background: var(--tint) }
+.do { border: 1.500pt solid var(--acc) } .inapp { background: #eef2f3 }
+.note { border: 1pt solid var(--ink) }
+.goal b, .like b, .do b, .inapp b, .space b { font: 600 12pt Geist; display: block }
+.do b, .like b, .inapp b { color: var(--deep) }
+.space { border: 1.500pt dashed #7b878b; padding: 20pt 14pt; text-align: center; color: var(--soft) }
+.first { font-weight: 700; color: var(--deep) }
+.ref { font-weight: 700 }
+
+table { border-collapse: collapse; width: 100%; margin: 3pt 0 11pt; line-height: 1.36; font-size: 11pt }
+th { text-align: left; border-bottom: 1.400pt solid var(--ink); padding: 3pt 9pt 3pt 0; vertical-align: bottom }
+td { border-bottom: .5pt solid var(--line); padding: 4pt 9pt 4pt 0; vertical-align: top }
+td:first-child { font-weight: 700 } .c1 td:first-child, .c5 td:first-child { font-weight: 400 }
+tr { break-inside: avoid } thead { display: table-header-group }
+td code, th code { background: none; padding: 0 }
+
+.code { margin: 5pt 0 10pt }
+.code figcaption { font-size: 11pt; line-height: 1.35; background: var(--deep); color: #fff; border-radius: 7pt 7pt 0 0; padding: 3.500pt 11pt; break-after: avoid }
+.code figcaption span { margin-left: 5pt } .code figcaption em { font-style: normal; opacity: .85; margin-left: 5pt }
+.code.ex figcaption { background: #fff; color: var(--deep); border: 1.500pt dashed var(--acc); border-bottom: 0 }
+.code pre { font: 11pt/1.38 "DejaVu Sans Mono", monospace; letter-spacing: -.55pt; background: #f1f5f6; border-radius: 0 0 7pt 7pt; padding: 7pt 9pt; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+.code.ex pre { border: 1.500pt dashed var(--acc); border-top: 0; background: #fff }
+.code > p { margin: 5pt 0 0 }
+.ln { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc((var(--k) + 3) * 1ch); text-indent: calc((var(--k) + 3) * -1ch); min-height: 15pt; orphans: 1 }
+.code i { font-style: normal } i.c { color: #56666b } i.s { color: #8a3d00 } i.n { color: #6a3f00 } i.k { color: #0b5c9c; font-weight: 700 } i.f { color: #00695f } i.t { color: #0b5c9c }
+
+.quiz { margin-top: 12pt; border-top: 1.500pt solid var(--acc); padding-top: 2pt }
+.quiz h3 { margin-top: 7pt } .quiz .go { color: var(--soft); margin: 0 }
+.ans { break-inside: avoid; margin-bottom: 7pt } .ans h4 { color: var(--acc); margin: 6pt 0 2pt } .ans ol { margin-bottom: 4pt } .ans h4 a { text-decoration: none }
+
+/* Pictures of the app */
+.shots { display: flex; gap: 18pt; justify-content: center; margin: 7pt 0 11pt; break-inside: avoid }
+.phone { width: 150pt } .n1 { justify-content: flex-start } .n1 .phone { width: 100%; display: grid; grid-template-columns: 160pt 1fr; column-gap: 20pt; grid-template-rows: auto 1fr }
+.n1 .phone .frame { grid-row: 1 / 3 } .n1 .phone figcaption { align-self: end }
+.n4 { gap: 11pt } .n4 .phone { width: 112pt }
+.frame { position: relative; border: 2.500pt solid var(--ink); border-radius: 11pt }
+.frame img { display: block; width: 100%; border-radius: 8.500pt }
+.pin { position: absolute; transform: translate(-50%, -50%); background: var(--acc); color: #fff; min-width: 17pt; height: 17pt; border-radius: 9pt; font: 700 11pt/17pt Atkinson; text-align: center; box-shadow: 0 0 0 1.500pt #fff }
+.pin.in { position: static; transform: none; box-shadow: none; flex: none }
+.phone figcaption { font-weight: 700; margin-top: 5pt; line-height: 1.35 }
+.legend { list-style: none; margin: 5pt 0 0 } .legend li { display: flex; gap: 6pt; margin: 0 0 4pt; padding: 0; line-height: 1.33; font-size: 11pt }
+
+/* Diagrams: made of real boxes, so words always fit */
+.vis { margin: 8pt 0 12pt; break-inside: avoid } .vis > figcaption { color: var(--soft); margin-top: 5pt; font-size: 11pt }
+.vis .box { border: 1.300pt solid var(--acc); border-radius: 7pt; background: #fff; padding: 6pt 8pt; line-height: 1.3; font-size: 11pt; text-align: center }
+.vis .box b { display: block; font: 600 11.500pt/1.25 Geist } .vis .box.on { background: var(--deep); color: #fff; border-color: var(--deep) } .vis .box.tint { background: var(--tint) }
+.vis .box.later { border-style: dashed; color: var(--soft) } .vis .box.later b { color: var(--ink) }
+.chain { display: flex; align-items: stretch; flex-wrap: wrap; row-gap: 9pt } .chain .box { flex: 1 1 0; min-width: 78pt; display: flex; flex-direction: column; justify-content: center }
+.chain .ar { flex: 0 0 19pt; align-self: center; text-align: center } .ar svg { display: inline-block; vertical-align: middle }
+.stack { display: grid; gap: 5pt } .stack .box { text-align: left; padding: 7pt 12pt }
+.steps { display: grid; gap: 0 5pt; font-size: 11pt } .steps .who { background: var(--deep); color: #fff; text-align: center; font: 600 11pt/1.2 Geist; padding: 5pt 3pt; border-radius: 6pt; align-self: end; margin-bottom: 5pt }
+.steps .msg { padding: 5pt 4pt 1pt; line-height: 1.28; text-align: center } .steps .msg svg { display: block; width: 100%; height: 9pt; margin-top: 1pt } .steps .own { background: var(--tint); border-radius: 6pt; padding: 5pt 7pt; margin: 4pt 0 }
+.steps .life { border-left: 1pt dashed var(--line); justify-self: center }
+.tl { display: grid; grid-template-columns: auto 13pt 1fr; gap: 0 8pt; line-height: 1.34 } .tl > b { text-align: right; color: var(--deep); padding-bottom: 7pt } .tl > i { position: relative } .tl > i::before { content: ""; position: absolute; left: 2pt; top: 4pt; width: 8pt; height: 8pt; border-radius: 50%; background: var(--acc) } .tl > i::after { content: ""; position: absolute; left: 5.500pt; top: 13pt; bottom: -3pt; border-left: 1pt solid var(--acc) } .tl > i.last::after { display: none } .tl > span { padding-bottom: 7pt }
+.bars { display: grid; grid-template-columns: auto 1fr auto; gap: 4pt 9pt; align-items: center; font-size: 11pt } .bars u { display: block; height: 12pt; background: var(--acc); border-radius: 0 3pt 3pt 0; min-width: 1.500pt } .bars u.two { background: #b9c6c8 } .bars em { font-style: normal; font-weight: 700 }
+.tree { font-size: 11pt; line-height: 1.34; display: grid; grid-template-columns: auto 1fr; gap: 2pt 12pt } .tree code { background: none; padding: 0; white-space: pre } .tree .d { font-weight: 700 }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt } .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt } .two .box, .three .box { text-align: left } .vis ul { margin: 3pt 0 0 13pt } .vis li { margin: 0 0 1pt } .box.on li::marker { color: #fff } .quiz li { break-inside: avoid } .quiz .go { break-before: avoid }
+.db { border: 1.300pt solid var(--acc); border-radius: 7pt; overflow: hidden; font-size: 11pt } .db b { display: block; background: var(--deep); color: #fff; padding: 4pt 9pt; font: 600 11.500pt Geist } .db div { display: grid; grid-template-columns: 66pt 1fr; gap: 6pt; padding: 2.500pt 9pt; border-top: .5pt solid var(--line); line-height: 1.3 } .db div > span:first-child { font-weight: 700 }
+.rel { text-align: center; font-size: 11pt; line-height: 1.3 }
+.wide-pic img { width: 100%; border-radius: 7pt; border: 1pt solid var(--line) }
+
+.zglos dl { columns: 2; column-gap: 20pt } .gl { break-inside: avoid; margin-bottom: 6pt; line-height: 1.36; font-size: 11pt }
+.zcheat { font-size: 11pt; line-height: 1.34 } .zcheat h2 { font-size: 21pt; margin-bottom: 4pt } .zcheat h3 { font-size: 12.500pt; margin: 7pt 0 1pt } .zcheat table { margin-bottom: 3pt; line-height: 1.26 } .zcheat td { padding: 2pt 8pt 2pt 0 }
+.code.short { break-inside: avoid }
+
+/* Lessons that would end with a few lines on an empty page: less space between lines, same letters */
+.tight { line-height: 1.4 } .tight p { margin-bottom: 6pt } .tight ul, .tight ol { margin-bottom: 7pt } .tight li { margin-bottom: 1.500pt } .tight h3 { margin-top: 11pt } .tight table { line-height: 1.28; margin-bottom: 8pt } .tight td { padding-top: 3pt; padding-bottom: 3pt } .tight .goal, .tight .like, .tight .do, .tight .note, .tight .inapp { padding: 6pt 11pt; margin-bottom: 7pt } .tight .code { margin-bottom: 7pt } .tight .vis { margin: 5pt 0 9pt } .tight .shots { margin-bottom: 8pt }
+.tighter { font-size: 11pt; line-height: 1.33 } .tighter > header { margin-bottom: 7pt } .tighter h3 { margin-top: 9pt; font-size: 14pt } .tighter .quiz { margin-top: 7pt } .tighter .code pre { line-height: 1.28 }
+.ln:nth-child(-n+3) { break-after: avoid } .ln:nth-last-child(-n+3) { break-before: avoid }
+.whole-quiz .quiz { break-inside: avoid }
