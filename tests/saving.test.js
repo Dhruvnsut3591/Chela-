@@ -117,6 +117,38 @@ test('a deleted sample roadmap does not come back from a new phone', () => {
   same(a, b)
 })
 
+test('a sample deleted before online saving came does not come back either', () => {
+  const server = makeServer()
+  const old = full()
+  const a = phone(server, { ...old, plans: old.plans.slice(1), planId: 'x' })
+  a.sync()
+  const b = phone(server)
+  b.sync()
+  a.sync()
+  same(a, b)
+  assert.deepEqual(
+    b.state.plans.map((p) => p.id),
+    ['x', 'y'],
+  )
+  // But a first phone keeps its sample.
+  const c = phone(makeServer())
+  c.sync()
+  assert.equal(c.state.plans.length, 1)
+})
+
+test('a new device that logs in first never changes what the phone had', () => {
+  const server = makeServer()
+  const b = phone(server) // only the sample
+  b.sync()
+  const old = full()
+  old.plans[0] = { ...old.plans[0], goal: 'My GENAI', logo: 'atom' }
+  const a = phone(server, structuredClone(old))
+  a.sync()
+  b.sync()
+  same(a, b)
+  assert.deepEqual({ ...a.state, sync: 0 }, { ...old, sync: 0 })
+})
+
 test('ticks and links from two devices are joined', () => {
   const server = makeServer()
   const [a, b] = [phone(server, full()), phone(server)]

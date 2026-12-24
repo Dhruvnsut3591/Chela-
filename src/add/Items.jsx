@@ -85,7 +85,7 @@ function Viewer({ item, onClose }) {
           {item.kind === 'sound' && <audio controls {...media} />}
         </div>
       )}
-      {url === '' && <p>This file is not on this phone any more.</p>}
+      {url === '' && <p>This file is not on this phone.</p>}
       {url && !shows && (
         <p>
           {CAN_SAVE

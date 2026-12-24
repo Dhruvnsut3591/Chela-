@@ -36,7 +36,8 @@ The full step list is in `PLAN.md`. Tick things off there as they are finished.
 - [x] A plus in every prompt box (photo or video, document, link). Approved and saved to `main` on 23 December 2026.
 - [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
 - [ ] Stage 3: Dhruv said "connect" on 24 December 2026, **for login only**. Login is approved and saved to `main` on 24 December 2026.
-      Online saving, the real AI (one agent at a time) and n8n each need their own go-ahead.
+      Online saving: Dhruv said "Yes, start saving" on 24 December 2026. Built and tested on the work branch, **not live: it waits for Dhruv's yes**.
+      The real AI (one agent at a time) and n8n each need their own go-ahead.
 
 Do not start a stage before its go-ahead. After each approved stage: save to `main` and say in simple words what changed.
 Close to a usage limit: stop at a safe point and write what is left here.
@@ -58,7 +59,7 @@ Close to a usage limit: stop at a safe point and write what is left here.
 The app is React and Vite, plain JavaScript, in `src/`.
 
 - `npm run dev` to work on it, `npm run build` to build it.
-- `npm test` checks the plan rules, links, skills, added things and old saved data.
+- `npm test` checks the plan rules, links, skills, added things, old saved data and online saving.
 - `npm run build && npm run preview`, then `node tests/taps.cjs` taps through the whole app at four phone sizes. Run it before every save.
   Name some parts to run only those, for example `node tests/taps.cjs drafts 360x640`. Two halves can run at the same time.
 - `npm run build:page` makes a version for the private Claude page "Chela preview", where Dhruv tries the app.

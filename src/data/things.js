@@ -131,7 +131,12 @@ function join(kind, here, online, hereIsNewer) {
 
 // A new phone starts with the GENAI sample. Untouched, it never stands in the way of your own list.
 const untouched = (name, data) =>
-  name === 'plan:first' && !data.prompt && data.days.every((d) => !d.doneOn && !d.blog && !d.video)
+  name === 'plan:first' &&
+  data.goal === 'GENAI' &&
+  !data.logo &&
+  !data.prompt &&
+  !data.items?.length &&
+  data.days.every((d) => !d.doneOn && !d.blog && !d.video)
 
 // Puts an answer from online into what Chela remembers. sent: the sums of what this phone sent.
 export function receive(state, { top, rows }, sent = {}) {
@@ -151,12 +156,13 @@ export function receive(state, { top, rows }, sent = {}) {
     const sum = sumOf(data)
     const old = known[name]
     known[name] = { seq, sum }
+    const blank = !old && mineNow && untouched(name, mineNow.data)
     // Did you change it here since this phone last saw it online?
     const changed = mineNow ? mineNow.sum !== (old?.sum ?? null) : Boolean(old) && old.sum !== GONE_SUM
     if (mineNow?.sum === sum) delete edits[name]
     else if (data.gone) {
       // Deleted on the other device. Something you changed here afterwards is kept.
-      const keep = mineNow && changed && !untouched(name, mineNow.data) && !(old && at > (edits[name] || 0))
+      const keep = mineNow && changed && !blank && !(old && at > (edits[name] || 0))
       if (!keep) {
         gone.add(name)
         delete edits[name]
@@ -167,14 +173,26 @@ export function receive(state, { top, rows }, sent = {}) {
         put[name] = data
         delete edits[name]
       }
-    } else if (!changed || untouched(name, mineNow.data)) {
+    } else if (!changed || blank) {
       put[name] = data
       delete edits[name]
     } else {
-      // Your own skill words, written before online saving came, are never replaced.
-      const newer = edits[name] ? edits[name] > at : kind === 'skill'
+      // What was on this phone before online saving came has no time. It is never replaced.
+      const newer = edits[name] ? edits[name] > at : kind !== 'settings' || data.look === 'auto'
       put[name] = join(kind, mineNow.data, data, newer)
     }
+  }
+  // A new phone, and your own list online has no sample any more: then it goes here too.
+  const sample = here['plan:first']
+  if (
+    !state.sync.seq &&
+    rows.length &&
+    !known['plan:first'] &&
+    sample &&
+    untouched('plan:first', sample.data)
+  ) {
+    gone.add('plan:first')
+    delete edits['plan:first']
   }
   const next = { ...fit(state, put, gone), sync: { ...state.sync, seq: top, known, edits } }
   // Forget the times of changes that are online now.

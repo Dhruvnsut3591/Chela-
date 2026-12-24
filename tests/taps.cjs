@@ -687,8 +687,10 @@ async function roadmaps(browser) {
 
 // A full orbit on the smallest phone.
 async function full(browser) {
-  const p = await phone(browser, { viewport: { width: 360, height: 640 } })
+  const server = (await import('./pretend.js')).makeServer()
+  const p = await phone(browser, { server, viewport: { width: 360, height: 640 } })
   for (const n of [2, 4, 6, 7, 8, 9, 10, 11]) {
+    server.wipe()
     await p.evaluate((n) => {
       const days = Array.from({ length: 30 }, (_, i) => ({
         title: `Topic ${i + 1}`,
@@ -700,7 +702,7 @@ async function full(browser) {
       const goal = (i) => `${'QWERTYUIOPA'[i]} a goal with a very long name`
       const plans = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, goal: goal(i), parts, days }))
       localStorage.setItem('chela.v1', JSON.stringify({ version: 2, plans, planId: 'p0' }))
-      window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), { capture: true })
+      Storage.prototype.setItem = () => {} // the page that closes now saves nothing more
     }, n)
     await go(p, 'roadmap', 100)
     await p.reload()
@@ -846,7 +848,7 @@ async function days(browser) {
     }
     localStorage.clear()
     localStorage.setItem('chela.v1', JSON.stringify(old))
-    window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), { capture: true })
+    Storage.prototype.setItem = () => {} // the page that closes now saves nothing more
   })
   await p.clock.install({ time: new Date('2026-12-23T22:00:00') })
   await p.reload()
@@ -991,7 +993,7 @@ async function offline(browser) {
   // Damaged saved data must not stop the app.
   await p.evaluate(() => {
     localStorage.setItem('chela.v1', '{broken')
-    window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), { capture: true })
+    Storage.prototype.setItem = () => {} // the page that closes now saves nothing more
   })
   await go(p, 'home', 100)
   await p.reload()
