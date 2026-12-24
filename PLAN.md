@@ -109,7 +109,7 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
   - [x] You connect Supabase to Claude, so I can do more of the work
   - [x] The database is locked, and I tested the lock
   - [x] The login works, tested with old saved things and without internet
-  - [ ] You turn off new sign-ups in Supabase
+  - [x] You turn off new sign-ups in Supabase
   - [ ] You add Chela's address in Supabase, for "Forgot password"
   - [ ] You say yes, it goes live, and you log in on your phone
 - [ ] Online saving (needs its own yes)
