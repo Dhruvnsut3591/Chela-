@@ -118,6 +118,7 @@
   margin-left: auto;
 }
 .login .other {
+  min-width: 48px;
   min-height: 48px;
   font-weight: 700;
 }

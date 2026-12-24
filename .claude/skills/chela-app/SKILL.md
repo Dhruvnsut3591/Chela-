@@ -50,7 +50,7 @@ Later, with the real AI: scripts and captions that continue older videos, and a 
 | `src/roadmap/` | the page (`RoadmapList.jsx`), the two panels, the path, the links, and the 30-day plan rules (`plan.js`) |
 | `src/drafts/` | Skills, Chat history, Past work |
 | `src/ai/skills.js`, `samples.js` | every skill with its words and two examples, and all sample words and answers |
-| `src/settings/` | the Settings panel |
+| `src/settings/` | the Settings panel, with Log out |
 | `src/ui/` | menu, panels, notes, screen changes, and `GrowBox.jsx` (the typing box) |
 
 ## Things learned

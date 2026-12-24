@@ -19,7 +19,8 @@ const faults = (p, ignoreCovered = false) =>
     const out = []
     const root = document.querySelector('dialog[open]') || document.querySelector('.screen:not([hidden])')
     for (const e of root.querySelectorAll('button, a, input:not([type=file]), textarea, .pick')) {
-      const r = e.getBoundingClientRect()
+      if (e.matches('.unseen')) continue
+      const r = (e.type === 'checkbox' ? e.closest('label') : e).getBoundingClientRect()
       const row = e.closest('.deck')?.getBoundingClientRect()
       const list = e.closest('.added')?.getBoundingClientRect()
       if (list && (r.top + 24 > list.bottom || r.bottom - 24 < list.top)) continue // a scroll away
@@ -78,7 +79,19 @@ const contrast = (p) =>
     return low
   })
 
-async function phone(browser, options = {}, before = null) {
+// A login that needs no answer from Supabase for years.
+const login = (seconds = 4e8) => ({
+  access_token: ['{"alg":"HS256","typ":"JWT"}', '{"sub":"me","exp":4102444800}', 'not signed']
+    .map((part) => Buffer.from(part).toString('base64url'))
+    .join('.'),
+  refresh_token: 'pretend',
+  token_type: 'bearer',
+  expires_in: seconds,
+  expires_at: Math.round(Date.now() / 1000) + seconds,
+  user: { id: 'me', aud: 'authenticated', email: 'me@example.com', app_metadata: {}, user_metadata: {} },
+})
+
+async function phone(browser, { inside = true, answer, start = '', ...options } = {}, before = null) {
   const context = await browser.newContext({
     viewport: { width: 360, height: 740 },
     hasTouch: true,
@@ -87,11 +100,30 @@ async function phone(browser, options = {}, before = null) {
     ...options,
   })
   if (before) await context.addInitScript(before)
+  if (inside)
+    await context.addInitScript(
+      (text) => localStorage.getItem('chela.login') || localStorage.setItem('chela.login', text),
+      JSON.stringify(inside === true ? login() : inside),
+    )
+  // A pretend Supabase: the tests never talk to the real one.
+  await context.route('https://*.supabase.co/**', (route) => {
+    const at = new globalThis.URL(route.request().url())
+    const what = at.searchParams.get('grant_type') || at.pathname.split('/').pop()
+    const [status, body] = answer?.(what, route.request().postDataJSON?.() ?? {}) || [599, {}]
+    if (status === 'lost') return route.abort()
+    route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } })
+  })
   const p = await context.newPage()
   p.setDefaultTimeout(5000)
   p.on('pageerror', (e) => check('script error', false, e.message))
-  p.on('console', (m) => m.type() === 'error' && check('console error', false, m.text()))
-  await p.goto(URL)
+  p.on(
+    'console',
+    (m) =>
+      m.type() === 'error' &&
+      !(answer && /Failed to load resource/.test(m.text())) && // a "no" from the pretend Supabase
+      check('console error', false, m.text()),
+  )
+  await p.goto(URL + start)
   await pause(p, 1700)
   return p
 }
@@ -965,8 +997,175 @@ async function offline(browser) {
   await p.context().close()
 }
 
+const wrong = [400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }]
+
+async function door(browser) {
+  const inApp = (p) => p.isVisible('.home h1')
+  const words = (p) => p.textContent('.problem')
+  let server = (what, sent) => {
+    if (what === 'password') return sent.password === 'right-password' ? [200, login()] : wrong
+    if (what === 'recover') return [200, {}]
+    if (what === 'logout') return [204, {}]
+  }
+  // Something saved before login came must still be there.
+  const p = await phone(browser, { inside: false, answer: (...a) => server(...a) }, () => {
+    if (!localStorage.getItem('chela.v1'))
+      localStorage.setItem(
+        'chela.v1',
+        JSON.stringify({ version: 2, typing: { 'chat-home': 'kept' }, look: 'dark' }),
+      )
+  })
+  const before = await p.evaluate(() => localStorage.getItem('chela.v1'))
+  const look = async (name) => {
+    const list = await faults(p)
+    check(`login, ${name}`, !list.length, list.join(' | '))
+    const c = await contrast(p)
+    check(`login, ${name} contrast`, c[0] >= 4.5, c.join(' '))
+  }
+  check('login comes first', (await p.isVisible('text="to continue to Chela"')) && !(await inApp(p)))
+  check('there is no Create account', !(await p.isVisible('text=/create|sign up/i')))
+  await p.evaluate(() => (location.hash = 'drafts'))
+  await pause(p, 300)
+  check('an address does not open the app', !(await p.isVisible('.stage')))
+  await p.evaluate(() => (location.hash = ''))
+  await look('email')
+  await p.tap('text="Next"')
+  check('it asks for the whole email', /whole email/.test(await words(p)))
+  await p.fill('[name=email]', ' me@example.com ')
+  await p.press('[name=email]', 'Enter')
+  await pause(p, 400)
+  await look('password')
+  check('the password box is ready', await p.evaluate(() => document.activeElement.name === 'password'))
+  check(
+    'the phone can save the password',
+    await p.evaluate(() => {
+      const [name, word] = ['username', 'current-password'].map((k) =>
+        document.querySelector(`form [autocomplete=${k}]`),
+      )
+      return name?.value === 'me@example.com' && word?.type === 'password'
+    }),
+  )
+  await p.fill('[name=password]', 'wrong-password')
+  await p.tap('text="Log in"')
+  await p.waitForSelector('.problem')
+  check('a wrong password is refused', /not right/.test(await words(p)) && !(await inApp(p)))
+  await p.tap('text=Show password')
+  check('you can see the password', (await p.getAttribute('[name=password]', 'type')) === 'text')
+  await look('wrong password')
+  const real = server
+  server = () => ['lost']
+  await p.tap('text="Log in"')
+  await p.waitForFunction(() => /does not answer/.test(document.querySelector('.problem')?.textContent))
+  server = () => [540, 'paused']
+  await p.tap('text="Log in"')
+  await pause(p, 500)
+  check('a paused project is explained', /not paused/.test(await words(p)))
+  server = real
+  await p.tap('text=Forgot password?')
+  await pause(p, 300)
+  await look('forgot')
+  await p.tap('text="Send link"')
+  await p.waitForSelector('text=a link is on its way')
+  await look('link sent')
+  await p.tap('text="Back to log in"')
+  await p.fill('[name=password]', 'right-password')
+  await p.press('[name=password]', 'Enter')
+  await p.waitForSelector('.home h1')
+  check(
+    'saved things are untouched by login',
+    (await p.evaluate(() => localStorage.getItem('chela.v1'))) === before,
+  )
+  await p.reload()
+  await pause(p, 1200)
+  check('you stay logged in', await inApp(p))
+  check(
+    'the password is not kept',
+    !(await p.evaluate(() => JSON.stringify(localStorage))).includes('right-'),
+  )
+
+  // Log out: asks once more, and deletes nothing.
+  await p.tap('[aria-label=Settings]')
+  await p.tap('text="Log out"')
+  check('log out asks once more', await p.isVisible('text=Your things stay on this phone'))
+  await p.tap('text="Yes, log out"')
+  await p.waitForSelector('text="to continue to Chela"')
+  const after = await p.evaluate(() => [
+    localStorage.getItem('chela.v1'),
+    localStorage.getItem('chela.login'),
+  ])
+  check('log out keeps your things', JSON.parse(after[0]).typing['chat-home'] === 'kept')
+  check('log out forgets the login', after[1] === null)
+  await p.reload()
+  await pause(p, 900)
+  check('you stay logged out', !(await inApp(p)))
+  await p.context().close()
+}
+
+// An old login that has to be made fresh. Only a clear "no" may close the door.
+async function staying(browser) {
+  const no = (error_code, status = 400) => [status, { code: status, error_code, msg: error_code }]
+  const tries = [
+    ['no connection', () => ['lost'], true],
+    ['a paused project', () => [540, 'paused'], true],
+    ['a busy server', () => [503, 'busy'], true],
+    ['too many tries', () => no('over_request_rate_limit', 429), true],
+    ['a changed key', () => [401, { message: 'Invalid API key' }], true],
+    ['a fresh login', () => [200, login()], true],
+    ['a login that was ended', () => no('refresh_token_not_found'), false],
+  ]
+  await Promise.all(
+    tries.map(async ([name, answer, stays]) => {
+      const p = await phone(browser, { inside: login(-9999), answer })
+      check(`${name}: Chela opens at once`, await p.isVisible('.home h1'))
+      await pause(p, 6000)
+      check(`${name}: ${stays ? 'stays open' : 'asks to log in'}`, (await p.isVisible('.home h1')) === stays)
+      await p.context().close()
+    }),
+  )
+}
+
+// The link in the "new password" email.
+async function link(browser) {
+  const answer = (what, sent) =>
+    what === 'user'
+      ? sent.password === 'my-old-password'
+        ? [422, { code: 422, error_code: 'same_password', msg: 'same' }]
+        : [200, login().user]
+      : null
+  const { access_token } = login()
+  const start = `#access_token=${access_token}&expires_in=3600&refresh_token=r&token_type=bearer&type=recovery`
+  const p = await phone(browser, { inside: false, answer, start })
+  check('the email link asks for a new password', await p.isVisible('h1 >> text="New password"'))
+  check('the link leaves the address', !(await p.evaluate(() => location.href)).includes('token'))
+  await p.fill('input[type=password]', 'short')
+  await p.tap('text="Save password"')
+  check('a short password is refused', /12 letters/.test(await p.textContent('.problem')))
+  await p.fill('input[type=password]', 'my-old-password')
+  await p.tap('text="Save password"')
+  await p.waitForSelector('text=That is your old password')
+  const list = await faults(p)
+  check('new password page', !list.length, list.join(' | '))
+  await p.fill('input[type=password]', 'my-brand-new-password')
+  await p.tap('text="Save password"')
+  await p.waitForSelector('.home h1')
+  await p.context().close()
+
+  const old = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid'
+  const q = await phone(browser, { inside: false, answer, start: old })
+  check('an old link is explained', await q.isVisible('text="This link is too old"'))
+  await q.tap('text="Continue"')
+  check('then you can log in', await q.isVisible('text="to continue to Chela"'))
+  // The link can also arrive while Chela is already open.
+  await q.evaluate((h) => (location.hash = h), start)
+  await q.waitForSelector('h1 >> text="New password"')
+  await q.context().close()
+}
+
 ;(async () => {
   const jobs = [
+    door,
+    staying,
+    link,
     agents,
     study,
     adding,

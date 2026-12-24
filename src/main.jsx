@@ -1,10 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { usedIds } from './add/items.js'
-import { App } from './App.jsx'
 import { sweepFiles } from './data/files.js'
 import { hasBroken } from './data/saving.js'
 import { getState } from './data/store.js'
+import { Door } from './login/Door.jsx'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/home.css'
@@ -21,6 +21,6 @@ setTimeout(() => hasBroken() || sweepFiles(usedIds(getState())).catch(() => {}),
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Door />
   </StrictMode>,
 )

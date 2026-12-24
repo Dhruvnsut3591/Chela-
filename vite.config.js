@@ -2,12 +2,15 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const page = process.env.CLAUDE_PAGE === '1' // the private Claude page "Chela preview"
+
 export default defineConfig({
+  define: { __NO_LOGIN__: JSON.stringify(page) }, // that page cannot talk to Supabase
   plugins: [
     react(),
     // Makes the app installable, and lets it open without internet.
     VitePWA({
-      disable: process.env.CLAUDE_PAGE === '1', // a private Claude page cannot be installed
+      disable: page, // it cannot be installed either
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-180.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },

@@ -105,11 +105,12 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [ ] Login first, so only you can use it (you said yes to the plan on 24 December 2026)
   - [x] A picture of the login page: email first, then password, like Gmail
   - [x] You make a free Supabase project
-  - [ ] You make your own user there
-  - [ ] You turn off new sign-ups and add Chela's address
-  - [ ] You paste the lock for the database, and I test it
-  - [ ] You send the project address and the publishable key
-  - [ ] I connect the login, and test it with old saved things and without internet
+  - [x] You make your own user there
+  - [x] You connect Supabase to Claude, so I can do more of the work
+  - [x] The database is locked, and I tested the lock
+  - [x] The login works, tested with old saved things and without internet
+  - [ ] You turn off new sign-ups in Supabase
+  - [ ] You add Chela's address in Supabase, for "Forgot password"
   - [ ] You say yes, it goes live, and you log in on your phone
 - [ ] Online saving (needs its own yes)
 - [ ] Check the free limits on the official pages, and tell you

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { addFiles, kindOf, linkItem, titleOf, usedIds } from '../src/add/items.js'
 import { test } from 'node:test'
 import { sampleAnswer, stepsFor } from '../src/ai/samples.js'
 import { editSkill, SKILLS, skillFor, skillText } from '../src/ai/skills.js'
 import { convert } from '../src/data/convert.js'
+import { KEY } from '../src/login/keys.js'
+import { clearNo, problem } from '../src/login/words.js'
 import { letterFor, logoFor, logoForGoal, LOGOS } from '../src/roadmap/logos.js'
 import { anyName, nameFor } from '../src/roadmap/name.js'
 import { layOut } from '../src/roadmap/path.js'
@@ -234,4 +237,29 @@ test('things saved by the first version are not lost', () => {
   assert.equal(now.study.subject, 'Heat')
   assert.equal(convert(now), now)
   assert.deepEqual(convert({}), { version: 2 })
+})
+
+test('only a clear no logs you out', async () => {
+  const answer = (status, body) =>
+    new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
+  assert.equal(await clearNo(answer(400, { error_code: 'refresh_token_not_found' })), true)
+  assert.equal(await clearNo(answer(403, { error_code: 'session_not_found' })), true)
+  assert.equal(await clearNo(answer(401, { message: 'Invalid API key' })), false)
+  assert.equal(await clearNo(answer(429, { error_code: 'over_request_rate_limit' })), false)
+  assert.equal(await clearNo(answer(400, '<html>')), false)
+})
+
+test('login problems are told in simple words', () => {
+  assert.match(problem({ code: 'invalid_credentials', status: 400 }), /not right/)
+  assert.match(problem({ status: 429 }), /few minutes/)
+  assert.match(problem({ status: 0 }, false), /offline/)
+  assert.match(problem({ status: 540 }, true), /not paused/)
+  assert.match(problem({ code: 'who_knows', status: 422 }, true), /went wrong/)
+})
+
+test('no secret key is in the app', () => {
+  assert.match(KEY, /^sb_publishable_/)
+  const files = readdirSync('src', { recursive: true }).filter((f) => /\.(js|jsx)$/.test(f))
+  for (const f of files)
+    assert.doesNotMatch(readFileSync(`src/${f}`, 'utf8'), /sb_secret_[A-Za-z0-9]|eyJhbGciOi|service_role/, f)
 })
