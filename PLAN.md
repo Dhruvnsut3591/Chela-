@@ -102,7 +102,16 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 
 ## Stage 3: the real AI (only after you say "connect")
 
-- [ ] Login first, so only you can use it
+- [ ] Login first, so only you can use it (you said yes to the plan on 24 December 2026)
+  - [x] A picture of the login page: email first, then password, like Gmail
+  - [ ] You make a free Supabase project
+  - [ ] You make your own user there
+  - [ ] You turn off new sign-ups and add Chela's address
+  - [ ] You paste the lock for the database, and I test it
+  - [ ] You send the project address and the publishable key
+  - [ ] I connect the login, and test it with old saved things and without internet
+  - [ ] You say yes, it goes live, and you log in on your phone
+- [ ] Online saving (needs its own yes)
 - [ ] Check the free limits on the official pages, and tell you
 - [ ] Connect one agent at a time, and test each one
 - [ ] A backup model for when a free limit is reached

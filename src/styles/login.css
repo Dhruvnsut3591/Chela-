@@ -1,0 +1,141 @@
+.login {
+  padding: calc(20px + var(--top)) 24px calc(16px + var(--bottom));
+}
+/* The robot of Home, small, where other login pages have their logo. */
+.login .robot {
+  position: relative;
+  width: 132px;
+  height: 148px;
+  margin: 0 0 14px -14px;
+}
+.login .robot .scene {
+  inset: 0;
+}
+.login .robot :is(.open-agents, .core) {
+  display: none;
+}
+.login form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.login .step {
+  display: grid;
+  justify-items: start;
+  animation: step-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+.login h1 {
+  font-size: 32px;
+  line-height: 1.15;
+}
+.login .step h1 + p {
+  font-size: 17px;
+  margin-top: 6px;
+}
+.login .field {
+  position: relative;
+  width: 100%;
+  margin-top: 28px;
+}
+.login .field input {
+  height: 58px;
+  border-radius: 18px;
+  padding: 0 18px;
+  font-size: 17px;
+}
+.login .field span {
+  position: absolute;
+  left: 13px;
+  top: 17px;
+  padding: 0 6px;
+  background: var(--bg);
+  pointer-events: none;
+  transform-origin: 6px 0;
+  transition: transform var(--press);
+}
+.login .field input:is(:focus, :not(:placeholder-shown), :autofill) + span {
+  transform: translateY(-28px) scale(0.88);
+  font-weight: 700;
+}
+.login .field [aria-invalid='true'] {
+  border-width: 3px;
+}
+.login .problem {
+  margin-top: 10px;
+  line-height: 1.35;
+}
+.login .account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 0 14px 0 12px;
+  border: 1.5px solid var(--dim);
+  border-radius: 24px;
+}
+.login .account span:not(.unseen) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.login .account svg {
+  flex: none;
+}
+.login .account + p {
+  margin-top: 18px;
+  line-height: 1.45;
+}
+.login .show {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 8px;
+}
+.login .show input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.login .next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+}
+.login .next .big {
+  min-width: 124px;
+  margin-left: auto;
+}
+.login .other {
+  min-height: 48px;
+  font-weight: 700;
+}
+.login .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* With the keyboard open, the boxes need the space. */
+@media (max-height: 479px) {
+  .login .robot {
+    display: none;
+  }
+  .login .field {
+    margin-top: 20px;
+  }
+}

@@ -24,6 +24,15 @@ What happens behind the screens: saving, login, the real AI, and where Chela run
 - It must be free. If something cannot stay free, tell Dhruv first. Check official pages for limits before choosing.
 - The app link is public but not listed anywhere. No personal data is in the code. Login comes in Stage 3, before any real AI.
 
+## Login (being built)
+
+- Email and password with Supabase. No "Create account". Dhruv makes the only user in Supabase, and new sign-ups are turned off there.
+- The page (`src/login/Login.jsx`) works like Gmail's, as Dhruv asked: email, Next, password. Chela's own robot and colours, never Google's logo.
+- It uses the browser's real `<form>`, so the phone can save the password. This is the only place for one.
+- Login only sits in front of the saved things. Logging out, or being offline, never deletes or locks away anything on a phone that was logged in before.
+- Only the publishable key may be in the app. Fingerprint login (passkeys) is still experimental at Supabase: maybe later.
+- Free Supabase projects pause after about a week of little use.
+
 ## Stage 3, in this order
 
 1. Login, so only Dhruv can use it, and Supabase to save online.
@@ -44,6 +53,7 @@ What happens behind the screens: saving, login, the real AI, and where Chela run
 
 | Place | What it holds |
 | --- | --- |
+| `src/login/` | the login page |
 | `src/data/saving.js` | the only file that knows where things are saved. Supabase goes here in Stage 3 |
 | `src/data/store.js`, `convert.js` | what the app remembers, and how old saved data is updated |
 | `src/data/files.js` | files kept on the phone |

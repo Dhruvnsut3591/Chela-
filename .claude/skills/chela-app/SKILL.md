@@ -58,5 +58,5 @@ Later, with the real AI: scripts and captions that continue older videos, and a 
 - Every place where Dhruv writes a prompt uses `PromptBox`, so it always has the plus. Added things are `items` on a chat's turn, a work and a plan.
 - Every box for longer text is a `GrowBox`: a full line goes to a new line and the box gets taller, upwards. Never let text slide sideways.
 - Only `http` and `https` links are kept (`cleanLink` in `plan.js`), and they open with `rel="noopener noreferrer"`.
-- Do not use the browser's own `<form>`: a locked page (like the private preview) blocks it, and the button then does nothing. Use `src/ui/Form.jsx`.
+- Do not use the browser's own `<form>`: a locked page (like the private preview) blocks it, and the button then does nothing. Use `src/ui/Form.jsx`. Only the login page has a real one.
 - Put braces around `scrollTo` inside a React effect. New Chrome returns a value that React mistakes for a clean-up step.
