@@ -110,7 +110,7 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
   - [x] The database is locked, and I tested the lock
   - [x] The login works, tested with old saved things and without internet
   - [x] You turn off new sign-ups in Supabase
-  - [ ] You add Chela's address in Supabase, for "Forgot password"
+  - [x] You add Chela's address in Supabase, for "Forgot password"
   - [ ] You say yes, it goes live, and you log in on your phone
 - [ ] Online saving (needs its own yes)
 - [ ] Check the free limits on the official pages, and tell you
