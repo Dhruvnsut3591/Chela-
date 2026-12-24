@@ -1,6 +1,6 @@
 # Chela: the plan
 
-Last updated: 23 December 2026
+Last updated: 24 December 2026
 
 **Now:** you approved the new look, and it is saved to the main branch. **Next is Stage 2B, when you say go.**
 
@@ -50,7 +50,7 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 - [x] A simple Assistant chat, because "Ask anything" needs it
 - [x] Ticks, chats and settings stay after a refresh
 - [x] App icon, and it opens without internet
-- [ ] You let Render read your code, then I put the app online and you install it
+- [x] Chela is online: https://chela-orbit.onrender.com (24 December 2026)
 - [x] You tried it on the preview page, and asked for the changes below
 
 ## Stage 2A, second round: the new look

@@ -22,7 +22,7 @@ What happens behind the screens: saving, login, the real AI, and where Chela run
 
 - **Never put passwords or API keys in the app code. In Stage 3, keep them on the server side.**
 - It must be free. If something cannot stay free, tell Dhruv first. Check official pages for limits before choosing.
-- The app link will be public but not listed anywhere. No personal data is in the code. Login comes in Stage 3, before any real AI.
+- The app link is public but not listed anywhere. No personal data is in the code. Login comes in Stage 3, before any real AI.
 
 ## Stage 3, in this order
 
@@ -34,10 +34,11 @@ What happens behind the screens: saving, login, the real AI, and where Chela run
 ## Where it runs
 
 - An installable web app (PWA), made with React and Vite, plain JavaScript.
-- Host: Render, a free static site, chosen by Dhruv. Workspace "Dhruv's workspace", site name `chela-orbit`.
-  Build command `npm ci --include=dev && npm run build`, folder `dist`, branch `claude/jolly-galileo-fqfg7e`.
-  **Not created yet:** the code is private, so Dhruv must first let Render read this repository on GitHub.
-- Until then, Dhruv tries the app on the private Claude page "Chela preview" (`npm run build:page`). That page cannot be installed, and it cannot save or download files. The real app can.
+- **Live at https://chela-orbit.onrender.com** since 24 December 2026. Host: Render, a free static site. Workspace "Dhruv's workspace", site name `chela-orbit`.
+  Build command `npm ci --include=dev && npm run build`, folder `dist`, branch `main`. **Never make a second site.**
+- Render puts every save on `main` online by itself, about a minute later. So `main` only gets work that Dhruv said yes to.
+- The private Claude page "Chela preview" (`npm run build:page`) is for trying new things before `main`. It cannot be installed, cannot download files, and cannot talk to other servers, so login cannot work there.
+- The live app and the preview page each keep their own saved things. Nothing moves between them.
 
 ## Files
 

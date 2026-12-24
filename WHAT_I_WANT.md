@@ -42,7 +42,7 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 | Agents follow my skills | Each option opens a chat with its skill. Real answers LATER |
 | Research, scripts and captions that continue from my older videos | SAMPLE, LATER with real AI |
 | Study the style of a YouTube video I paste, and write animation prompts | SAMPLE, LATER with real AI |
-| Installed on my phone, opens without internet | Ready, waiting to go online on Render |
+| Installed on my phone, opens without internet | DONE: https://chela-orbit.onrender.com |
 | Login, so only I can use it | LATER, before any real AI |
 | My data saved online, not only on one phone | LATER (Supabase) |
 | Reminders and background work | LATER (n8n) |
@@ -58,7 +58,7 @@ Status: DONE, SAMPLE (screen works, answers are not real), NEXT (Stage 2B), LATE
 ## Tools
 
 - Now: React, Vite, plain CSS, installable web app (PWA), GitHub (private repo)
-- Hosting: Render, free static site (not created yet)
+- Hosting: Render, free static site, live at https://chela-orbit.onrender.com
 - Later: Supabase, Gemini, Groq, OpenRouter, n8n, Capacitor
 - Not used: DeepSeek (its API is not free), Next.js, Tailwind
 

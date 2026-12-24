@@ -30,12 +30,13 @@ The full step list is in `PLAN.md`. Tick things off there as they are finished.
 
 - [x] Stage 1: design, in `design/`. Approved and saved to `main`.
 - [x] Stage 2A: the first working app with the new look. Approved and saved to `main` on 23 December 2026.
-      Only the hosting on Render is left. It waits for Dhruv (see the Backend section).
+      Live at https://chela-orbit.onrender.com since 24 December 2026.
 - [x] Roadmaps as one connected orbit, a whole prompt for each roadmap, and typing boxes that grow upwards.
       Approved and saved to `main` on 23 December 2026.
 - [x] A plus in every prompt box (photo or video, document, link). Approved and saved to `main` on 23 December 2026.
 - [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
-- [ ] Stage 3: only after Dhruv says "connect". Login and Supabase first, then the real AI, one agent at a time, then n8n.
+- [ ] Stage 3: Dhruv said "connect" on 24 December 2026, **for login only**. The plan waits for a yes.
+      Online saving, the real AI (one agent at a time) and n8n each need their own go-ahead.
 
 Do not start a stage before its go-ahead. After each approved stage: save to `main` and say in simple words what changed.
 Close to a usage limit: stop at a safe point and write what is left here.
@@ -49,7 +50,7 @@ Close to a usage limit: stop at a safe point and write what is left here.
 - Before choosing any new look, show Dhruv a small preview and ask.
 - Ticks, chats, settings and skill edits stay after a refresh, also after an update.
 - Keep these in separate files: sample answers, AI router, saving, motion timings.
-- Nothing goes to `main` before Dhruv says yes.
+- Nothing goes to `main` before Dhruv says yes. **`main` is the live app:** Render puts every save on `main` online by itself.
 - Not included: the five Instagram channels, Telegram, WhatsApp, other users, payments.
 
 ## Commands
