@@ -37,7 +37,7 @@ What happens behind the screens: saving, login, the real AI, and where Chela run
 - The preview page has no login and no online saving (`__NO_LOGIN__` in `vite.config.js`).
 - `node tests/taps.cjs door staying link` tests it with a pretend Supabase. All other tests start logged in.
 
-## Online saving (built and tested on the work branch, not live: it waits for Dhruv's yes)
+## Online saving (approved and live since 24 December 2026)
 
 - **The phone comes first.** Chela never waits for the internet. The online copy follows about 3 seconds after a change,
   when the app opens or comes back, when the internet comes back, and before a log out.

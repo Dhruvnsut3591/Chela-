@@ -36,7 +36,7 @@ The full step list is in `PLAN.md`. Tick things off there as they are finished.
 - [x] A plus in every prompt box (photo or video, document, link). Approved and saved to `main` on 23 December 2026.
 - [ ] Stage 2B: everything else. **Ask Dhruv before starting.**
 - [ ] Stage 3: Dhruv said "connect" on 24 December 2026, **for login only**. Login is approved and saved to `main` on 24 December 2026.
-      Online saving: Dhruv said "Yes, start saving" on 24 December 2026. Built and tested on the work branch, **not live: it waits for Dhruv's yes**.
+      Online saving is approved and saved to `main` on 24 December 2026.
       The real AI (one agent at a time) and n8n each need their own go-ahead.
 
 Do not start a stage before its go-ahead. After each approved stage: save to `main` and say in simple words what changed.
