@@ -113,12 +113,12 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
   - [x] You add Chela's address in Supabase, for "Forgot password"
   - [x] You say yes, and it goes live (24 December 2026)
   - [x] You log in once on your phone. It works
-- [ ] Online saving (you said "Yes, start saving" on 24 December 2026)
+- [x] Online saving (you said "Yes, start saving" on 24 December 2026)
   - [x] The locked place in Supabase, with seven daily copies
   - [x] Chela saves on the phone first, then online
   - [x] Tested with pretend users and two pretend phones, then deleted them
   - [x] You say yes, and it goes live (24 December 2026)
-  - [ ] You open Chela on your phone, and Settings says "Saved online"
+  - [x] You open Chela on your phone, and Settings says "Saved online"
 - [ ] Check the free limits on the official pages, and tell you
 - [ ] Connect one agent at a time, and test each one
 - [ ] A backup model for when a free limit is reached
