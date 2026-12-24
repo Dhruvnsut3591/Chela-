@@ -104,7 +104,7 @@ These stayed the same: one small task, Easy or Free day, three menu buttons, and
 
 - [ ] Login first, so only you can use it (you said yes to the plan on 24 December 2026)
   - [x] A picture of the login page: email first, then password, like Gmail
-  - [ ] You make a free Supabase project
+  - [x] You make a free Supabase project
   - [ ] You make your own user there
   - [ ] You turn off new sign-ups and add Chela's address
   - [ ] You paste the lock for the database, and I test it
