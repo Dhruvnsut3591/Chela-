@@ -4,9 +4,9 @@
 
 | Source | Read up to |
 | --- | --- |
-| Our planning chat, "Building a personal PWA with AI" | Message 149, 24 December 2026, 7:37 pm |
-| The Claude Code chat where the app is built | Message 98, 24 December 2026, 7:17 pm |
-| The project on GitHub | 30 saved versions. The last one is from 24 December 2026, 7:11 pm |
+| Our planning chat, "Building a personal PWA with AI" | Your request for version 1.1, 26 December 2026, 3:58 pm |
+| The Claude Code chat where the app is built | Message 98, 24 December 2026, 7:17 pm. Checked again on 26 December: nothing newer |
+| The project on GitHub | 30 saved versions. The last one is from 24 December 2026, 7:11 pm. Checked again on 26 December: nothing newer |
 | `WHAT_I_WANT.md`, `CLAUDE.md`, `PLAN.md` and the three section notes | The same version |
 
 All code blocks marked "Real code" are cut from that version by a script. All pictures of the app were taken from it on the same day.

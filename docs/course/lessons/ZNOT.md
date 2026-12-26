@@ -8,6 +8,8 @@ I looked in both chats, all project files and the git history. These points have
 | --- | --- |
 | Why a save waits 250 milliseconds | The number is in the code. The reason for exactly 250 is not recorded |
 | Why "Thinking..." lasts 1.5 seconds | The number is in the timings file only |
+| Why there is one `saved` table with JSON | The table was made during the login work. The file says what a row is, not why there is only one table |
+| Why `sync_saved` is a function in the database | It should never overwrite something newer. Why this is not done in the app is not recorded |
 | Why Supabase runs in Frankfurt | The place is recorded, the reason is not |
 | Why the fonts are Geist and Atkinson | They are free, with licence files. No other reason is recorded |
 | Why 10 things and 200 MB for the plus | Claude's choice. You were told, and approved the result |
@@ -23,9 +25,9 @@ I looked in both chats, all project files and the git history. These points have
 
 ## Pictures that are missing
 
-- The first retro matchbox look. It was never saved in the project ([[A6]]).
-- Your real tables in Supabase, because they are private ([[A18]]).
-- The Chela icon on your own phone ([[A21]]).
+- The first retro matchbox look. It was never saved in the project ([[journey-1]]).
+- Your real tables in Supabase, because they are private ([[database]]).
+- The Chela icon on your own phone ([[run-and-publish]]).
 - All app pictures use a pretend account and pretend saved things.
 
 ## Parts of the chats I could not read fully

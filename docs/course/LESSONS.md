@@ -1,48 +1,58 @@
 # Lesson list
 
-## Part A: our app (22 lessons)
+Made from `course.json`. Teal: about our app. Orange: extras.
 
-1. A1 What Chela is, and where it stands
-2. A2 How an app works, from zero
-3. A3 The three languages of a screen: HTML, CSS and JavaScript
-4. A4 Our choices, part 1: the tools inside the app
-5. A5 Our choices, part 2: the services around the app
-6. A6 Our journey, part 1: from an idea to an approved design
-7. A7 Our journey, part 2: from pictures to a live app
-8. A8 The bug diary
-9. A9 The project map
-10. A10 Starting up, and moving between screens
-11. A11 How Chela remembers on the phone
-12. A12 Agents, chats and the router
-13. A13 The plus: photos, videos, documents and links
-14. A14 Roadmaps: the 30-day rules, names and logos
-15. A15 Drafts, skills and Settings
-16. A16 Dots, 3D and motion
-17. A17 Login: the lock on the door
-18. A18 The database and online saving
-19. A19 One full trace: follow a single tap
-20. A20 Who does what: you, Claude and the commands
-21. A21 Run, test, debug and publish
-22. A22 Your doubts, answered
+## The core path
 
-## Part B: Extra, not in our app yet (14 lessons)
+1. How an app works, from zero (teal, `how-apps-work.md`)
+2. Our choices: the services around the app (teal, `services.md`)
+3. The database and online saving (teal, `database.md`)
+4. One full trace: follow a single tap (teal, `trace.md`)
+5. Why the system is shaped this way (teal, `why-this-shape.md`)
+6. Programming basics 1: values, choices and functions (orange, `basics-1.md`)
+7. Programming basics 2: lists, objects and waiting (orange, `basics-2.md`)
+8. Connecting a real AI model (orange, `real-ai.md`)
 
-Opens with a comparison: what a working app developer knows, next to our project (`lessons/GAP.md`).
+## The rest of our app
 
-1. B1 Programming basics 1: values, choices and functions
-2. B2 Programming basics 2: lists, objects and waiting
-3. B3 Web, cross-platform and native apps
-4. B4 Design for people: UI, UX and accessibility
-5. B5 Git and GitHub in a team
-6. B6 Security, privacy and permissions
-7. B7 Connecting a real AI model
-8. B8 Automation with n8n and scheduled jobs
-9. B9 Testing, speed and weak internet
-10. B10 Notifications, payments, analytics and crash reports
-11. B11 Costs, growth, backups and care
-12. B12 App stores: accounts, rules, review and updates
-13. B13 Working well with AI
-14. B14 Licences, reading docs, and how to keep learning
+9. What Chela is, and where it stands (teal, `what-chela-is.md`)
+10. The three languages of a screen: HTML, CSS and JavaScript (teal, `screen-languages.md`)
+11. Our choices: the tools inside the app (teal, `tools.md`)
+12. Our journey, part 1: from an idea to an approved design (teal, `journey-1.md`)
+13. Our journey, part 2: from pictures to a live app (teal, `journey-2.md`)
+14. The bug diary (teal, `bugs.md`)
+15. The project map (teal, `project-map.md`)
+16. Starting up, and moving between screens (teal, `starting-up.md`)
+17. How Chela remembers on the phone (teal, `phone-memory.md`)
+18. Agents, chats and the router (teal, `router.md`)
+19. The plus: photos, videos, documents and links (teal, `plus.md`)
+20. Roadmaps: the 30-day rules, names and logos (teal, `roadmaps.md`)
+21. Drafts, skills and Settings (teal, `skills.md`)
+22. Dots, 3D and motion (teal, `dots.md`)
+23. Login: the lock on the door (teal, `login.md`)
+24. Who does what: you, Claude and the commands (teal, `who-does-what.md`)
+25. Run, test, debug and publish (teal, `run-and-publish.md`)
+26. Your doubts, answered (teal, `doubts.md`)
+
+## The other extras
+
+27. Web, cross-platform and native apps (orange, `app-kinds.md`)
+28. Design for people: UI, UX and accessibility (orange, `design-for-people.md`)
+29. Git and GitHub in a team (orange, `git-in-a-team.md`)
+30. Security, privacy and permissions (orange, `security.md`)
+31. Automation with n8n and scheduled jobs (orange, `automation.md`)
+32. Testing, speed and weak internet (orange, `testing.md`)
+33. Notifications, payments, analytics and crash reports (orange, `reach-users.md`)
+34. Costs, growth, backups and care (orange, `costs.md`)
+35. App stores: accounts, rules, review and updates (orange, `stores.md`)
+36. Working well with AI (orange, `working-with-ai.md`)
+37. Licences, reading docs, and how to keep learning (orange, `keep-learning.md`)
+
+## Chela in an interview
+
+38. Chela in an interview (teal, `interview.md`)
+
+Before lesson 27: a comparison of what a working app developer knows with our project (`GAP.md`).
 
 ## At the end
 

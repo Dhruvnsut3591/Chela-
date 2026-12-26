@@ -40,7 +40,7 @@ def table(name, *rows): return f'<div class="db"><b>{name}</b>' + ''.join(f'<div
 
 def git(*a): return subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True).stdout
 
-# ---------- Part A ----------
+# ---------- About our app ----------
 def status():
     text = (ROOT / 'WHAT_I_WANT.md').read_text()
     rows_ = [r.split('|')[2].strip() for r in text.split('\n') if r.startswith('| ') and r.count('|') == 3 and not r.startswith(('| What', '| ---'))]
@@ -156,7 +156,13 @@ def publish():
 def doubts():
     return cols('three', ('About the idea', 'Free? Widgets? Which model? Which plan?'), ('About how it works', 'Is it really thinking? Rule or AI? Is a database enough?', 'tint'), ('About using it', 'Do I download it again? Where is Add to Home screen?'))
 
-# ---------- Part B ----------
+def phone_or_server():
+    return rows(chain(('Phone first', 'our choice', 'on'), ('You tap Done', ''), ('You see the tick', 'at once', 'tint'), ('Phone saves it', 'a moment later'), ('Later: online', 'when there is internet', 'tint')),
+                chain(('Server first', 'the other option', 'later'), ('You tap Done', ''), ('Internet', 'must work now'), ('Server saves it', 'the only copy'), ('You see the tick', 'after the answer')))
+def talk_time():
+    return chain(('What it is', '20 seconds', 'tint'), ('My part', '20 seconds'), ('How it is built', '20 seconds', 'tint'), ('The hard part', '35 seconds', 'on'), ('What is missing', '25 seconds'))
+
+# ---------- Extras ----------
 def prog1():
     return chain(('Input', 'days missed: 3'), ('Choice', 'more than 2?', 'tint'), ('Function', 'does the work', 'tint'), ('Output', '"Start with revision"', 'on'))
 def list_ops():

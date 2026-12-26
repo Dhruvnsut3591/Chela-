@@ -2,6 +2,7 @@
 """Builds the course PDF.   python3 docs/course/build.py
 Reads lessons/*.md, visuals.py and the REAL project files (every @code block is cut out of the
 current file, so the code in the PDF always matches the project). Needs: pip install playwright, poppler-utils.
+The order of the lessons is in course.json. Numbers and links are made from that order.
 How to write a lesson: see README.md in this folder."""
 import base64, html, json, re, subprocess, sys
 from pathlib import Path
@@ -11,7 +12,8 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 META = json.loads((HERE / 'course.json').read_text())
 esc = html.escape
-warn = []
+ORDER = [name for g in META['groups'] for name in g['lessons']]
+NUMBER = {name: k for k, name in enumerate(ORDER, 1)}
 
 SECRET = [(re.compile(r'sb_publishable_[\w-]+'), 'sb_publishable_(hidden)'),
           (re.compile(r'sb_secret_[A-Za-z0-9][\w-]+'), '(hidden)'),
@@ -63,7 +65,12 @@ def inline(t):
     def hold(x):
         keep.append(x); return f'\x00{len(keep) - 1}\x00'
     t = re.sub(r'`([^`]+)`', lambda m: hold(f'<code>{esc(hide(m[1]))}</code>'), t)
-    t = re.sub(r'\[\[([AB]\d+)\]\]', lambda m: hold(f'<a class="ref" href="#{m[1]}">{m[1]}</a>'), t)
+    def ref(m):  # [[login]] is "lesson 23", at the start of a sentence "Lesson 23". [[#login]] is only the number
+        if m[2] not in NUMBER: raise SystemExit(f'link to a lesson that does not exist: {m[2]}')
+        before = t[:m.start()]
+        word = '' if m[1] else 'Lesson ' if not before or re.search(r'[.?!]"? $', before) else 'lesson '
+        return hold(f'<a class="ref" href="#{m[2]}">{word}{NUMBER[m[2]]}</a>')
+    t = re.sub(r'\[\[(#?)([\w-]+)\]\]', ref, t)
     t = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', lambda m: hold(f'<a href="{esc(m[2])}">{esc(m[1])}</a>'), t)
     t = esc(t, quote=False)
     t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
@@ -137,6 +144,10 @@ def blocks(lines, lesson, quiz):
                 rows = take(lambda r: r.startswith('- ')); out.append('<h3>Common mistakes</h3><ul>' + ''.join(f'<li>{inline(r[2:])}</li>' for r in rows) + '</ul>')
             elif word == 'words':
                 rows = take(lambda r: r.startswith('- ')); out.append('<dl>' + ''.join('<div class="gl">' + inline('**' + r[2:].replace(': ', '**: ', 1)) + '</div>' for r in rows) + '</dl>')
+            elif word == 'need':
+                rows = take(lambda r: r.startswith('- ')); out.append('<div class="need"><b>Words you need here</b><ul>' + ''.join('<li>' + inline('**' + r[2:].replace(': ', '**: ', 1)) + '</li>' for r in rows) + '</ul></div>')
+            elif word == 'subject': out.append(f'<div class="subject"><b>Which CS subject is this?</b><p>{inline(rest)}</p></div>')
+            elif word == 'interview': out.append(f'<div class="talk"><b>How to say this in an interview</b><p>{inline(rest)}</p></div>')
             elif word == 'do': out.append(f'<div class="do"><b>Try it</b><p>{inline(rest)}</p></div>')
             elif word == 'vis':
                 name, _, cap = rest.partition(' | '); out.append(f'<figure class="vis">{getattr(visuals, name.strip())()}{f"<figcaption>{inline(cap)}</figcaption>" if cap else ""}</figure>')
@@ -157,7 +168,7 @@ def blocks(lines, lesson, quiz):
                 qs = list(zip(asked, told)) if len(asked) == len(told) else []
                 if not 3 <= len(qs) <= 5: raise SystemExit(f'{lesson}: quiz needs 3 to 5 questions with answers')
                 quiz[lesson] = qs
-                out.append(f'<section class="quiz"><h3>Quick quiz</h3><ol>' + ''.join(f'<li>{inline(q)}</li>' for q, _ in qs) + f'</ol><p class="go">Answers: <a href="#ans-{lesson}">end of the course, {lesson}</a></p></section>')
+                out.append(f'<section class="quiz"><h3>Quick quiz</h3><ol>' + ''.join(f'<li>{inline(q)}</li>' for q, _ in qs) + f'</ol><p class="go">Answers: <a href="#ans-{lesson}">end of the course, lesson {NUMBER[lesson]}</a></p></section>')
             else: raise SystemExit(f'{lesson}: unknown block @{word}')
         else:
             rows = take(lambda r: r.strip() and not re.match(r'(#|- |\||@|\d+\. )', r))
@@ -165,51 +176,57 @@ def blocks(lines, lesson, quiz):
     return '\n'.join(out)
 
 def read_lessons():
+    """(name, title, minutes, kind, lines) in reading order. kind: app (teal) or extra (orange)."""
+    known = {f.stem for f in (HERE / 'lessons').glob('*.md') if not re.match(r'[A-Z]+$', f.stem)}
+    if known != set(ORDER): raise SystemExit(f'lessons and course.json do not match: {known ^ set(ORDER)}')
     found = []
-    for f in sorted((HERE / 'lessons').glob('[AB][0-9]*.md'), key=lambda f: (f.stem[0], int(re.search(r'\d+', f.stem)[0]))):
-        head, *rest = f.read_text().split('\n')
-        m = re.match(r'# ([AB]\d+) (.+?) \| (\d+) min$', head)
-        if not m: raise SystemExit(f'{f.name}: first line must be "# A1 Title | 20 min"')
-        found.append((m[1], m[2], int(m[3]), rest))
+    for name in ORDER:
+        head, *rest = (HERE / 'lessons' / f'{name}.md').read_text().split('\n')
+        m = re.match(r'# (.+?) \| (\d+) min \| (app|extra)$', head)
+        if not m: raise SystemExit(f'{name}.md: first line must be "# Title | 20 min | app" (or extra)')
+        has = lambda w: any(r.startswith(w) for r in rest)
+        if m[3] == 'app' and not (has('@subject') and has('@interview')) and name != 'interview': raise SystemExit(f'{name}.md: needs @subject and @interview')
+        if m[3] == 'extra' and not has('@app'): raise SystemExit(f'{name}.md: needs @app')
+        found.append((name, m[1], int(m[2]), m[3], rest))
     return found
 
 def page(pages):
     import visuals
     quiz, body = {}, {}
     lessons = read_lessons()
-    for id_, title, mins, rest in lessons:
-        part = id_[0].lower()
-        body[id_] = f'<article class="lesson {part}{('', ' tight', ' tight tighter', ' whole-quiz')[TIGHT.get(id_, 0)]}" id="{id_}"><header><p class="no">{"Lesson" if part == "a" else "Extra"} {id_}<span>{mins} minutes</span></p><h2>{esc(title)}</h2>{"<p class=extra>Extra: not in our app yet</p>" if part == "b" else ""}</header>{blocks(rest, id_, quiz)}</article>'
+    space = lambda name: ('', ' tight', ' tight tighter', ' whole-quiz')[TIGHT.get(name, 0)]
+    for name, title, mins, kind, rest in lessons:
+        body[name] = f'<article class="lesson {kind}{space(name)}" id="{name}"><header><p class="no">Lesson {NUMBER[name]}<span>{mins} minutes</span></p><h2>{esc(title)}</h2>{"<p class=badge>Extra: not in our app yet</p>" if kind == "extra" else ""}</header>{blocks(rest, name, quiz)}</article>'
     gap_title, *gap = (HERE / 'lessons' / 'GAP.md').read_text().split('\n')
     gap_title = gap_title[2:]
-    gap = f'<article class="lesson b{('', ' tight', ' tight tighter', ' whole-quiz')[TIGHT.get('GAP', 0)]}" id="GAP"><header><p class="no">Start of Part B</p><h2>{esc(gap_title)}</h2></header>{blocks(gap, "GAP", quiz)}</article>'
+    gap = f'<article class="lesson extra{space('GAP')}" id="GAP"><header><p class="no">Before the other extras</p><h2>{esc(gap_title)}</h2></header>{blocks(gap, "GAP", quiz)}</article>'
     num = lambda k: pages.get(k, '')
-    def toc(part):
-        first = f'<li><a href="#GAP"><b></b><span>{esc(gap_title)}</span><em></em><i>{num("GAP")}</i></a></li>' if part == 'B' else ''
-        return '<ol class="toc">' + first + ''.join(f'<li><a href="#{i}"><b>{i}</b><span>{esc(t)}</span><em>{m} min</em><i>{num(i)}</i></a></li>' for i, t, m, _ in lessons if i[0] == part) + '</ol>'
+    kinds = {l[0]: l[3] for l in lessons}; titles = {l[0]: l[1] for l in lessons}; time = {l[0]: l[2] for l in lessons}
+    def toc(group):
+        first = f'<li><a href="#GAP"><b></b><span>{esc(gap_title)}</span><em></em><i>{num("GAP")}</i></a></li>' if group['colour'] == 'extra' else ''
+        return f'<h3 class="{group["colour"]}">{esc(group["title"])}</h3><ol class="toc">' + first + ''.join(f'<li class="{kinds[i]}"><a href="#{i}"><b>{NUMBER[i]}</b><span>{esc(titles[i])}</span><em>{time[i]} min</em><i>{num(i)}</i></a></li>' for i in group['lessons']) + '</ol>'
+    def part(k, group):
+        n = len(group['lessons'])
+        return f'<section class="part {group["colour"]}" id="PART{k}"><p>{"Lessons " + str(NUMBER[group["lessons"][0]]) + " to " + str(NUMBER[group["lessons"][-1]]) if n > 1 else "Lesson " + str(NUMBER[group["lessons"][0]])}</p><h2>{esc(group["title"])}</h2><p class="d">{esc(group["words"])}</p></section>' + (gap if group['colour'] == 'extra' else '') + ''.join(body[i] for i in group['lessons'])
     ends = []
     for f in sorted((HERE / 'lessons').glob('Z*.md')):
         head, *rest = f.read_text().split('\n'); id_, title = re.match(r'# (\w+) (.+)$', head).groups()
         ends.append((id_, title, blocks(rest, id_, quiz)))
-    answers = ''.join(f'<section class="ans {i[0].lower()}" id="ans-{i}"><h4><a href="#{i}">{i} {esc(t)}</a></h4><ol>' + ''.join(f'<li>{inline(a)}</li>' for _, a in quiz[i]) + '</ol></section>' for i, t, _, _ in lessons if i in quiz)
+    answers = ''.join(f'<section class="ans {kinds[i]}" id="ans-{i}"><h4><a href="#{i}">{NUMBER[i]} {esc(titles[i])}</a></h4><ol>' + ''.join(f'<li>{inline(a)}</li>' for _, a in quiz[i]) + '</ol></section>' for i in ORDER if i in quiz)
     order = ['ZTOP', 'ZGLOS', 'ZCHEAT']
     def back(keys): return ''.join(f'<article class="back {k.lower()}" id="{k}"><h2>{esc(t)}</h2>{b}</article>' for want in keys for k, t, b in ends if k == want)
     extra_toc = '<ol class="toc end">' + ''.join(f'<li><a href="#{k}"><b></b><span>{esc(t)}</span><em></em><i>{num(k)}</i></a></li>' for k, t in [(k, t) for want in order for k, t, _ in ends if k == want] + [('ANSWERS', 'Quiz answers')] + [(k, t) for k, t, _ in ends if k not in order]) + '</ol>'
-    checks = ''.join(f'<li class="{i[0].lower()}"><u></u><b>{i}</b><span>{esc(t)}</span></li>' for i, t, _, _ in lessons)
-    a = [l for l in lessons if l[0][0] == 'A']; b = [l for l in lessons if l[0][0] == 'B']
+    checks = ''.join(f'<li class="{kinds[i]}"><u></u><b>{NUMBER[i]}</b><span>{esc(titles[i])}</span></li>' for i in ORDER)
+    count_of = lambda kind: sum(k == kind for k in kinds.values())
     mins = sum(l[2] for l in lessons)
     font = lambda p: base64.b64encode((ROOT / 'src/fonts' / p).read_bytes()).decode()
     fonts = ''.join(f'@font-face{{font-family:{n};font-weight:{w};src:url(data:font/woff2;base64,{font(p)})}}' for n, w, p in [('Geist', 600, 'geist-600.woff2'), ('Atkinson', 400, 'atkinson-400.woff2'), ('Atkinson', 700, 'atkinson-700.woff2')])
     out = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(META["title"])}</title><style>{fonts}{(HERE / "style.css").read_text()}</style></head><body>
-<section class="cover"><div><h1>{esc(META["title"])}</h1><p class="sub">{esc(META["subtitle"])}</p></div><img src="{picture('home-dark')}" alt=""><p class="ver"><b>Version {META["version"]}</b><br>{META["date"]}<br>{len(a)} lessons about our app, {len(b)} extra lessons</p></section>
-<section class="front" id="CONTENTS"><h2>Contents</h2><h3 class="pa">Part A: our app</h3>{toc("A")}<h3 class="pb">Part B: Extra, not in our app yet</h3>{toc("B")}<h3>At the end</h3>{extra_toc}</section>
+<section class="cover"><div><h1>{esc(META["title"])}</h1><p class="sub">{esc(META["subtitle"])}</p></div><img src="{picture('home-dark')}" alt=""><p class="ver"><b>Version {META["version"]}</b><br>{META["date"]}<br>{count_of("app")} lessons about our app, {count_of("extra")} extra lessons</p></section>
+<section class="front" id="CONTENTS"><h2>Contents</h2><p class="key"><b class="app">Teal</b> lessons are about our app. <b class="extra">Orange</b> lessons are extras: not in our app yet.</p>{"".join(toc(g) for g in META["groups"])}<h3>At the end</h3>{extra_toc}</section>
 <section class="front" id="HOW"><h2>How to use this course</h2>{blocks((HERE / "lessons" / "START.md").read_text().split(chr(10)), "START", quiz)}</section>
-<section class="front" id="CHECK"><h2>Progress checklist</h2><p>Tick a box only when you can explain the lesson aloud without looking. All {len(lessons)} lessons together take about {round(mins / 60)} hours.</p><ul class="checks">{checks}</ul></section>
-<section class="part pa-page" id="PARTA"><p>Part A</p><h2>Our app</h2><p class="d">{len(a)} lessons. Everything here comes from our two chats, the project files and the git history.</p></section>
-{"".join(body[l[0]] for l in a)}
-<section class="part pb-page" id="PARTB"><p>Part B</p><h2>Extra: not in our app yet</h2><p class="d">{len(b)} lessons about what a working app developer should know and we have not used. Every code block here is an example, not our code.</p></section>
-{gap}
-{"".join(body[l[0]] for l in b)}
+<section class="front" id="CHECK"><h2>Progress checklist</h2><p>Tick a box only when you can explain the lesson aloud without looking. All {len(lessons)} lessons together take about {-(-mins // 60)} hours.</p><ul class="checks">{checks}</ul></section>
+{"".join(part(k, g) for k, g in enumerate(META["groups"], 1))}
 {back(order)}<article class="back" id="ANSWERS"><h2>Quiz answers</h2>{answers}</article>{back([k for k, _, _ in ends if k not in order])}
 </body></html>'''
     return out, [l[0] for l in lessons] + ['GAP'] + [k for k, _, _ in ends] + ['ANSWERS']
@@ -238,7 +255,7 @@ def main():
         b = p.chromium.launch(); g = b.new_page()
         for turn in range(6):
             doc, ids = page(pages)
-            LAST_A = [i for i in ids if re.match(r'A\d+$', i)][-1]
+            before_part = {g['lessons'][-1] for g in META['groups'][:-1]}  # a coloured page comes after these
             (HERE / 'course.html').write_text(doc)
             g.goto((HERE / 'course.html').as_uri()); g.evaluate('document.fonts.ready')
             if turn == 0:
@@ -248,13 +265,13 @@ def main():
             g.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True, outline=True, tagged=True)
             new = find_pages(pdf, ids)
             order = sorted(new.items(), key=lambda kv: kv[1]); nxt = {k: order[i + 1][1] for i, (k, _) in enumerate(order[:-1])}
-            short = {k: ends_short(pdf, new[k], nxt[k] - (2 if k == LAST_A else 1)) for k in new if re.match(r'[AB]\d+$|GAP$', k)}
+            short = {k: ends_short(pdf, new[k], nxt[k] - (2 if k in before_part else 1)) for k in new if k in NUMBER or k == 'GAP'}
             if turn < 2:  # a little less space between lines where that saves a nearly empty page
                 for k, yes in short.items():
                     if yes: TIGHT[k] = turn + 1
             elif turn == 2:  # where that did not help: normal space again, and the quiz stays together
                 TIGHT.update({k: 3 for k, yes in short.items() if yes and k in TIGHT})
-                print('Closer lines in:', ', '.join(f'{k} ({v})' for k, v in sorted(TIGHT.items()) if v < 3) or 'none')
+                print('Closer lines in:', ', '.join(f'{NUMBER.get(k, k)} ({v})' for k, v in sorted(TIGHT.items(), key=lambda x: NUMBER.get(x[0], 0)) if v < 3) or 'none')
             elif new == pages: break
             pages = new
         b.close()

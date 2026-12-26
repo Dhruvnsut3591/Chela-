@@ -14,11 +14,20 @@ You are Dhruv, and this course is about an app you already own. You decided what
 | Real code | Cut out of your project files by a script. The file name and line numbers are on top |
 | Example, not our code | Made up to teach an idea. It has a dashed border |
 | Try it | A small exercise. Most need only your phone or a pencil |
-| Does our app need this? | In Part B: needed now, later, or not at all |
+| Words you need here | A few words that get their own lesson later, each in one line |
+| Which CS subject is this? | In teal lessons: where the topic belongs in your engineering studies. "Closest subject" means it is not a perfect match |
+| How to say this in an interview | In teal lessons: two or three true sentences about your own project |
+| Does our app need this? | In orange lessons: needed now, later, or not at all |
 
-## The two parts
+## The order and the two colours
 
-Part A is teal and is only about Chela. Part B is rust orange and is about things we have not used. If a Part B lesson would help you first, the Part A lesson says so.
+The numbers are the reading order. Lessons 1 to 8 are the core path: how the whole system works, why it has this shape, and the code words you need. Then come the rest of our app, the other extras, and one lesson about interviews.
+
+Teal lessons are only about Chela. Rust orange lessons are about things we have not used.
+
+## The interview sentences
+
+They say "I decided" only where our chats show that you did. They say that Claude Code wrote the code, because that is true. Say them in your own words.
 
 ## Where the facts come from
 

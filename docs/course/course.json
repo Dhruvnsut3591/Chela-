@@ -1,7 +1,75 @@
 {
   "title": "Chela: build it, understand it",
   "subtitle": "A beginner's course in app development, taught through your own app",
-  "version": "1.0",
-  "date": "24 December 2026",
-  "file": "Chela_Course.pdf"
+  "version": "1.1",
+  "date": "26 December 2026",
+  "file": "Chela_Course.pdf",
+  "groups": [
+    {
+      "title": "The core path",
+      "colour": "app",
+      "words": "How Chela works from end to end, why it has this shape, and the code words you need. Teal lessons are about our app. Orange lessons are extras that help you here.",
+      "lessons": [
+        "how-apps-work",
+        "services",
+        "database",
+        "trace",
+        "why-this-shape",
+        "basics-1",
+        "basics-2",
+        "real-ai"
+      ]
+    },
+    {
+      "title": "The rest of our app",
+      "colour": "app",
+      "words": "Everything here comes from our two chats, the project files and the git history.",
+      "lessons": [
+        "what-chela-is",
+        "screen-languages",
+        "tools",
+        "journey-1",
+        "journey-2",
+        "bugs",
+        "project-map",
+        "starting-up",
+        "phone-memory",
+        "router",
+        "plus",
+        "roadmaps",
+        "skills",
+        "dots",
+        "login",
+        "who-does-what",
+        "run-and-publish",
+        "doubts"
+      ]
+    },
+    {
+      "title": "The other extras",
+      "colour": "extra",
+      "words": "What a working app developer should know and we have not used. Every code block here is an example, not our code.",
+      "lessons": [
+        "app-kinds",
+        "design-for-people",
+        "git-in-a-team",
+        "security",
+        "automation",
+        "testing",
+        "reach-users",
+        "costs",
+        "stores",
+        "working-with-ai",
+        "keep-learning"
+      ]
+    },
+    {
+      "title": "Chela in an interview",
+      "colour": "app",
+      "words": "How to talk about your own project, honestly and in simple words.",
+      "lessons": [
+        "interview"
+      ]
+    }
+  ]
 }
